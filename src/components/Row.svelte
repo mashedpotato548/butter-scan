@@ -13,7 +13,7 @@
 </script>
 
 {#if onclick}
-  <button class="row press" class:danger {onclick}>
+  <button class="row" class:danger {onclick}>
     {#if icon}<span class="ic"><Icon name={icon} size={22} /></span>{/if}
     <span class="txt"><span class="l">{label}</span>{#if hint}<span class="h">{hint}</span>{/if}</span>
     {#if children}{@render children()}{/if}
@@ -31,37 +31,49 @@
   .row {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     width: 100%;
-    min-height: 58px;
-    padding: 10px 0;
+    min-height: 62px;
+    padding: 12px 0;
     text-align: left;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--rule);
+    transition: opacity 0.2s;
+  }
+  button.row:active {
+    opacity: 0.5;
   }
   .row:last-child {
     border-bottom: 0;
   }
   .ic {
-    color: var(--ink-2);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--paper-2);
     display: grid;
+    place-items: center;
+    flex-shrink: 0;
   }
   .txt {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
   }
   .l {
-    font-size: 15.5px;
+    font-size: 16.5px;
+    font-weight: 540;
   }
   .h {
-    font-size: 13px;
+    font-size: 13.5px;
     color: var(--ink-3);
   }
-  .danger,
+  .danger .l {
+    color: var(--signal);
+  }
   .danger .ic {
-    color: var(--danger);
+    color: var(--signal);
   }
   .chev {
     color: var(--ink-3);

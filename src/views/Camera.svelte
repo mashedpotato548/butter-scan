@@ -213,6 +213,9 @@
     haptic(isAuto ? 'success' : 'medium')
     flash = true
     setTimeout(() => (flash = false), 160)
+    justCaptured = shots.length + 1
+    clearTimeout(capturedTimer)
+    capturedTimer = setTimeout(() => (justCaptured = 0), 1400)
     const hint = target ? (target.map((p) => ({ ...p })) as Quad) : null
     lastCaptured = hint
     armed = false
@@ -318,6 +321,21 @@
       shots.forEach((s) => s.thumbUrl && URL.revokeObjectURL(s.thumbUrl))
     }
   })
+
+  let justCaptured = $state(0)
+  let capturedTimer: ReturnType<typeof setTimeout> | undefined
+
+  /** One line of guidance, always telling the person what to do next. */
+  const status = $derived.by(() => {
+    if (error || starting) return ''
+    if (justCaptured) return mode === 'id' ? (justCaptured === 1 ? 'Recto enregistré' : 'Verso enregistré') : `Page ${justCaptured} enregistrée`
+    if (!cvReady) return 'Préparation de la détection'
+    if (mode === 'id' && !shown) return idStep === 'Recto' ? 'Placez le recto dans le cadre' : 'Retournez la carte'
+    if (!shown) return 'Cadrez toute la page'
+    if (lockProgress > 0.05) return 'Ne bougez plus'
+    if (!auto) return 'Touchez le déclencheur'
+    return 'Tenez le téléphone immobile'
+  })
 </script>
 
 <div class="cam">
@@ -330,86 +348,83 @@
         <defs>
           <mask id="hole">
             <rect width="100%" height="100%" fill="white" />
-            <rect x={guide.x} y={guide.y} width={guide.w} height={guide.h} rx="14" fill="black" />
+            <rect x={guide.x} y={guide.y} width={guide.w} height={guide.h} rx="16" fill="black" />
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(0,0,0,0.45)" mask="url(#hole)" />
-        <rect class="guide" x={guide.x} y={guide.y} width={guide.w} height={guide.h} rx="14" />
+        <rect width="100%" height="100%" fill="rgba(0,0,0,0.5)" mask="url(#hole)" />
+        <rect class="guide" x={guide.x} y={guide.y} width={guide.w} height={guide.h} rx="16" />
+        <!-- portrait + chip hints, so the frame reads as a card -->
+        <rect class="hint" x={guide.x + guide.w * 0.07} y={guide.y + guide.h * 0.24} width={guide.w * 0.24} height={guide.h * 0.56} rx="6" />
+        <rect class="hint" x={guide.x + guide.w * 0.38} y={guide.y + guide.h * 0.3} width={guide.w * 0.44} height="3" rx="1.5" />
+        <rect class="hint" x={guide.x + guide.w * 0.38} y={guide.y + guide.h * 0.42} width={guide.w * 0.34} height="3" rx="1.5" />
+        <rect class="hint" x={guide.x + guide.w * 0.38} y={guide.y + guide.h * 0.54} width={guide.w * 0.4} height="3" rx="1.5" />
       {/if}
       {#if poly}
-        <polygon class="quad" class:locking={lockProgress > 0} points={poly} />
+        <polygon class="quad" points={poly} style:fill-opacity={0.1 + lockProgress * 0.35} />
         {#each shown ?? [] as p, i (i)}
           {@const sp = toStage(p)}
-          <circle class="corner" cx={sp.x} cy={sp.y} r="5" />
+          <rect class="corner" x={sp.x - 6} y={sp.y - 6} width="12" height="12" rx="2" />
         {/each}
       {/if}
     </svg>
 
-    {#if flash}<div class="flash" out:fade={{ duration: 260 }}></div>{/if}
+    {#if flash}<div class="flash" out:fade={{ duration: 300 }}></div>{/if}
 
     {#if starting}
-      <div class="center" out:fade><div class="spinner" style="color:#fff"></div></div>
+      <div class="center" out:fade><div class="spinner" style="color:#f5da6b"></div></div>
     {:else if error}
       <div class="center err" in:fade>
         <p>{error}</p>
-        <button class="btn btn-ghost light" onclick={() => galleryInput.click()}>Importer une photo</button>
+        <button class="key key-butter" onclick={() => galleryInput.click()}>Importer une photo</button>
       </div>
     {/if}
 
-    {#if mode === 'id' && !error}
-      {#key idStep}
-        <div class="step" style:top="{guide.y + guide.h + 22}px" in:fly={{ y: 8, duration: 360 }}>
-          <span class="serif">{idStep}</span>
-          <small>{idStep === 'Recto' ? 'Placez la carte dans le cadre' : 'Retournez la carte'}</small>
-        </div>
+    {#if status}
+      {#key status}
+        <div class="status" class:hot={lockProgress > 0.05 || justCaptured} in:fly={{ y: 8, duration: 280 }}>{status}</div>
       {/key}
     {/if}
   </div>
 
   <div class="top">
-    <button class="cbtn" onclick={cancel} aria-label="Fermer"><Icon name="close" size={22} /></button>
-    <div class="mid">
-      {#if !cvReady && !error}<span class="hint" transition:fade>Préparation de la détection…</span>{/if}
+    <button class="cbtn" onclick={cancel} aria-label="Fermer"><Icon name="close" size={20} stroke={2} /></button>
+    <div class="modes" style:--i={mode === 'doc' ? 0 : 1}>
+      <span class="knob"></span>
+      <button class:active={mode === 'doc'} onclick={() => switchMode('doc')}>Document</button>
+      <button class:active={mode === 'id'} onclick={() => switchMode('id')}>Identité</button>
     </div>
     <div class="right">
       {#if torchSupported}
-        <button class="cbtn" class:on={torch} onclick={toggleTorch} aria-label="Lampe"><Icon name={torch ? 'flash' : 'flash-off'} size={20} /></button>
+        <button class="cbtn" class:on={torch} onclick={toggleTorch} aria-label="Lampe"><Icon name={torch ? 'flash' : 'flash-off'} size={19} stroke={2} /></button>
       {/if}
-      <button class="pill" class:on={auto} onclick={toggleAuto}>AUTO</button>
+      <button class="cbtn auto" class:on={auto} onclick={toggleAuto} aria-label="Capture automatique">A</button>
     </div>
   </div>
 
   <div class="bottom">
-    <div class="modes">
-      <button class:active={mode === 'doc'} onclick={() => switchMode('doc')}>Document</button>
-      <button class:active={mode === 'id'} onclick={() => switchMode('id')}>Identité</button>
+    <div class="slot">
+      {#if shots.length}
+        <button class="thumbs" onclick={finish} aria-label="Terminer" in:scale={{ start: 0.6, duration: 320 }}>
+          {#each shots.slice(-3) as s, i (s.id)}
+            <span class="th" style:transform="rotate({(i - Math.min(2, shots.length - 1)) * 5}deg)" in:fly={{ y: -220, x: 40, duration: 560, opacity: 0.3 }}>
+              {#if s.thumbUrl}<img src={s.thumbUrl} alt="" />{:else}<span class="skeleton"></span>{/if}
+            </span>
+          {/each}
+        </button>
+      {:else}
+        <button class="cbtn big" onclick={() => galleryInput.click()} aria-label="Galerie"><Icon name="image" size={22} stroke={1.9} /></button>
+      {/if}
     </div>
-    <div class="controls">
-      <div class="slot">
-        {#if shots.length}
-          <button class="thumbs" onclick={finish} aria-label="Terminer" in:scale={{ start: 0.6, duration: 320 }}>
-            {#each shots.slice(-3) as s, i (s.id)}
-              <span class="th" style:transform="rotate({(i - Math.min(2, shots.length - 1)) * 4}deg)" in:fly={{ y: -160, x: 60, duration: 520, opacity: 0.2 }}>
-                {#if s.thumbUrl}<img src={s.thumbUrl} alt="" />{:else}<span class="skeleton"></span>{/if}
-              </span>
-            {/each}
-            <span class="badge">{shots.length}</span>
-          </button>
-        {:else}
-          <button class="cbtn" onclick={() => galleryInput.click()} aria-label="Galerie"><Icon name="image" size={24} /></button>
-        {/if}
-      </div>
-      <button class="shutter" onclick={() => capture(false)} disabled={!!error || starting} aria-label="Capturer">
-        <svg viewBox="0 0 84 84" class="progress"><circle cx="42" cy="42" r="40" style:stroke-dashoffset={251.3 * (1 - lockProgress)} /></svg>
-        <span class="core"></span>
-      </button>
-      <div class="slot">
-        {#if shots.length && mode === 'doc'}
-          <button class="done" onclick={finish} in:fade disabled={finishing}>
-            {#if finishing || processing}<span class="spinner"></span>{:else}OK{/if}
-          </button>
-        {/if}
-      </div>
+    <button class="shutter" onclick={() => capture(false)} disabled={!!error || starting} aria-label="Capturer">
+      <svg viewBox="0 0 92 92" class="progress"><circle cx="46" cy="46" r="44" style:stroke-dashoffset={276.5 * (1 - lockProgress)} /></svg>
+      <span class="core"></span>
+    </button>
+    <div class="slot">
+      {#if shots.length && mode === 'doc'}
+        <button class="done" onclick={finish} in:scale={{ start: 0.7, duration: 300 }} disabled={finishing}>
+          {#if finishing || processing}<span class="spinner"></span>{:else}<span class="display num">{shots.length}</span><Icon name="arrow" size={18} stroke={2.2} />{/if}
+        </button>
+      {/if}
     </div>
   </div>
 </div>
@@ -429,6 +444,7 @@
     position: relative;
     flex: 1;
     overflow: hidden;
+    border-radius: 0 0 32px 32px;
   }
   video {
     position: absolute;
@@ -443,31 +459,30 @@
     pointer-events: none;
   }
   .quad {
-    fill: rgba(201, 172, 120, 0.14);
-    stroke: #d9bd88;
-    stroke-width: 1.5;
+    fill: #f5da6b;
+    stroke: #f5da6b;
+    stroke-width: 2.5;
     stroke-linejoin: round;
-    transition: fill 0.3s;
-  }
-  .quad.locking {
-    fill: rgba(201, 172, 120, 0.26);
   }
   .corner {
-    fill: #fff;
-    stroke: #d9bd88;
+    fill: #f5da6b;
+    stroke: #121110;
     stroke-width: 1.5;
   }
   .guide {
     fill: none;
-    stroke: rgba(255, 255, 255, 0.85);
-    stroke-width: 1.2;
-    stroke-dasharray: 2 6;
+    stroke: #f5da6b;
+    stroke-width: 2.5;
+  }
+  .hint {
+    fill: rgba(245, 218, 107, 0.22);
   }
   .flash {
     position: absolute;
     inset: 0;
-    background: #fff;
-    opacity: 0.85;
+    background: #f5da6b;
+    opacity: 0.55;
+    mix-blend-mode: screen;
   }
   .center {
     position: absolute;
@@ -480,126 +495,125 @@
     text-align: center;
   }
   .center p {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.85);
     margin: 0;
   }
-  .btn.light {
-    color: #fff;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  }
-  .step {
+  .status {
     position: absolute;
-    left: 0;
-    right: 0;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    left: 50%;
+    bottom: 22px;
+    translate: -50% 0;
+    padding: 11px 18px;
+    border-radius: 14px;
+    background: rgba(18, 17, 16, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.25s, color 0.25s;
   }
-  .step span {
-    font-size: 30px;
-  }
-  .step small {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.7);
+  .status.hot {
+    background: #f5da6b;
+    color: #121110;
   }
   .top {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    padding: calc(var(--sat) + 6px) 14px 10px;
-    display: flex;
+    padding: calc(var(--sat) + 8px) 14px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent);
-  }
-  .mid {
-    flex: 1;
-    text-align: center;
-  }
-  .hint {
-    font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.75);
+    z-index: 2;
   }
   .right {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 8px;
   }
   .cbtn {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
     display: grid;
     place-items: center;
     color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: transform 0.3s var(--ease-out), background 0.2s;
+    background: rgba(18, 17, 16, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.3s var(--ease-out), background-color 0.2s, color 0.2s;
   }
   .cbtn:active {
     transform: scale(0.9);
   }
   .cbtn.on {
-    background: #fff;
-    color: #000;
+    background: #f5da6b;
+    color: #121110;
   }
-  .pill {
-    height: 30px;
-    padding: 0 12px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    letter-spacing: 0.14em;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.7);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-    transition: all 0.25s;
+  .cbtn.auto {
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: 19px;
   }
-  .pill.on {
-    color: #000;
-    background: #d9bd88;
-    box-shadow: none;
-  }
-  .bottom {
-    padding: 14px 0 calc(var(--sab) + 18px);
-    background: #000;
+  .cbtn.big {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: #23221f;
   }
   .modes {
-    display: flex;
-    justify-content: center;
-    gap: 26px;
-    margin-bottom: 16px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 15px;
+    background: rgba(18, 17, 16, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .knob {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 11px;
+    background: #f5da6b;
+    transform: translateX(calc(100% * var(--i)));
+    transition: transform 0.42s var(--ease);
   }
   .modes button {
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.5);
-    padding: 6px 2px;
-    transition: color 0.25s;
+    position: relative;
+    height: 34px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 620;
+    font-stretch: 88%;
+    color: rgba(255, 255, 255, 0.75);
+    transition: color 0.3s;
   }
   .modes button.active {
-    color: #d9bd88;
+    color: #121110;
   }
-  .controls {
+  .bottom {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 0 30px;
+    padding: 18px 26px calc(var(--sab) + 20px);
   }
   .slot {
     display: grid;
     place-items: center;
-    min-height: 60px;
+    min-height: 70px;
   }
   .shutter {
     position: relative;
-    width: 84px;
-    height: 84px;
+    width: 92px;
+    height: 92px;
     display: grid;
     place-items: center;
   }
@@ -608,7 +622,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 0 0 3px #3a3933;
   }
   .progress {
     position: absolute;
@@ -617,71 +631,60 @@
   }
   .progress circle {
     fill: none;
-    stroke: #d9bd88;
-    stroke-width: 3.5;
-    stroke-dasharray: 251.3;
+    stroke: #f5da6b;
+    stroke-width: 4;
+    stroke-dasharray: 276.5;
     transition: stroke-dashoffset 0.12s linear;
   }
   .core {
-    width: 66px;
-    height: 66px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    background: #fff;
-    transition: transform 0.25s var(--ease-out);
+    background: #f5da6b;
+    transition: transform 0.25s var(--ease-out), border-radius 0.3s var(--ease);
   }
   .shutter:active .core {
-    transform: scale(0.88);
+    transform: scale(0.86);
+    border-radius: 30%;
   }
   .shutter:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
   }
   .thumbs {
     position: relative;
-    width: 52px;
-    height: 64px;
+    width: 54px;
+    height: 70px;
   }
   .th {
     position: absolute;
     inset: 0;
-    border-radius: 6px;
+    border-radius: 2px;
     overflow: hidden;
-    background: #222;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-    border: 1.5px solid #fff;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
   }
   .th img,
   .th .skeleton {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top;
     display: block;
   }
-  .badge {
-    position: absolute;
-    top: -8px;
-    right: -10px;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 6px;
-    border-radius: 11px;
-    background: #d9bd88;
-    color: #000;
-    font-size: 12px;
-    font-weight: 600;
-    display: grid;
-    place-items: center;
-  }
   .done {
-    height: 44px;
-    min-width: 64px;
-    padding: 0 18px;
-    border-radius: 999px;
-    background: #fff;
-    color: #000;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    display: grid;
-    place-items: center;
+    height: 56px;
+    min-width: 76px;
+    padding: 0 16px;
+    border-radius: 18px;
+    background: #f4f1e8;
+    color: #121110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .done .display {
+    font-size: 30px;
+    line-height: 0.8;
   }
 </style>

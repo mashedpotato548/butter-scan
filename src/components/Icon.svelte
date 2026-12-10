@@ -39,12 +39,15 @@
     sparkle: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
     undo: 'M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 0 1 0 10H11',
     upload: 'M12 15.5V4M8 8l4-4 4 4M5 14v6h14v-6',
+    viewfinder: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10',
+    arrow: 'M5 12h13M13 6l6 6-6 6',
+    sheetplus: 'M7 3h7l5 5v13H7zM14 3v5h5M13 11v6M10 14h6',
   }
   export type IconName = keyof typeof P
 </script>
 
 <script lang="ts">
-  let { name, size = 24, stroke = 1.4 }: { name: string; size?: number; stroke?: number } = $props()
+  let { name, size = 24, stroke = 1.75 }: { name: string; size?: number; stroke?: number } = $props()
 </script>
 
 <svg

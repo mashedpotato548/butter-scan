@@ -3,10 +3,11 @@
   import Segmented from '../components/Segmented.svelte'
   import Toggle from '../components/Toggle.svelte'
   import Icon from '../components/Icon.svelte'
+  import BlobImg from '../components/BlobImg.svelte'
   import { app, toast, queueOcr } from '../lib/state.svelte'
   import { buildPdf } from '../lib/export/pdf'
   import { shareFile, download } from '../lib/share'
-  import { bytes, plural } from '../lib/format'
+  import { plural } from '../lib/format'
   import { haptic } from '../lib/haptics'
   import type { Doc, QualityId } from '../lib/types'
 
@@ -84,19 +85,31 @@
     { value: 2_000_000, label: '2 Mo' },
     { value: 5_000_000, label: '5 Mo' },
   ]
+
+  const pageCount = $derived(doc.layout === 'idcard' ? Math.ceil(doc.pageIds.length / 2) : doc.pageIds.length)
+  const sizeParts = $derived.by(() => {
+    if (!file) return { n: '—', u: '' }
+    const b = file.size
+    if (b < 1024 * 1024) return { n: String(Math.max(1, Math.round(b / 1024))), u: 'Ko' }
+    return { n: (b / 1024 / 1024).toFixed(1).replace('.', ','), u: 'Mo' }
+  })
 </script>
 
-<Sheet bind:open title="Envoyer">
-  <div class="file">
-    <div class="ficon"><Icon name="pdf" size={26} /></div>
-    <div class="finfo">
-      <span class="fname">{doc.name}.pdf</span>
-      <span class="fmeta">
-        {#if building}<span class="spinner small"></span> Préparation…
-        {:else if failed}Erreur de génération
-        {:else if file}{plural(doc.layout === 'idcard' ? Math.ceil(doc.pageIds.length / 2) : doc.pageIds.length, 'page')} · {bytes(file.size)}{#if !reached} · <em>taille cible non atteinte</em>{/if}
+<Sheet bind:open>
+  <div class="head">
+    <div class="pv sheet">
+      {#key app.rev}<BlobImg key={doc.coverKey} />{/key}
+      {#if pageCount > 1}<span class="under"></span>{/if}
+    </div>
+    <div class="fig">
+      <span class="size display num" class:dim={building}>{sizeParts.n}<small>{sizeParts.u}</small></span>
+      <span class="what">
+        {#if building}<span class="spinner small"></span> Préparation du PDF
+        {:else if failed}Le PDF n’a pas pu être créé
+        {:else}PDF {app.settings.pageSize === 'a4' ? 'A4' : ''}, {plural(pageCount, 'page')}{#if !reached}<em>, au plus léger possible</em>{/if}
         {/if}
       </span>
+      <span class="fname">{doc.name}.pdf</span>
     </div>
   </div>
 
@@ -106,130 +119,156 @@
   </div>
 
   <div class="group">
-    <span class="label">Taille maximale</span>
+    <span class="label">Poids maximal</span>
     <Segmented bind:value={maxBytes} options={sizes} />
   </div>
 
   <div class="line">
-    <div><span>Texte sélectionnable</span><small>{ocrPending ? 'Lecture du texte en cours…' : 'Recherche et copie dans le PDF'}</small></div>
+    <div><span>Texte sélectionnable</span><small>{ocrPending ? 'Lecture du texte en cours' : 'On peut chercher et copier dans le PDF'}</small></div>
     <Toggle bind:checked={textLayer} />
   </div>
 
   <div class="line">
-    <div><span>Filigrane</span><small>Protège vos copies contre la fraude</small></div>
+    <div><span>Filigrane</span><small>Empêche la réutilisation de vos copies</small></div>
     <Toggle bind:checked={watermark} />
   </div>
   {#if watermark}
-    <input class="field wm" bind:value={wmText} placeholder="Ex. : Dossier de location – Agence X – 12/2026" />
+    <input class="field wm" bind:value={wmText} placeholder="Dossier de location, agence X, décembre 2026" />
   {/if}
 
   <div class="actions">
-    <button class="btn btn-ghost" onclick={() => file && download(file)} disabled={!file || building} aria-label="Enregistrer">
-      <Icon name="download" size={20} />
+    <button class="key key-line dl" onclick={() => file && download(file)} disabled={!file || building} aria-label="Enregistrer dans Fichiers">
+      <Icon name="download" size={22} />
     </button>
-    <button class="btn btn-primary go" onclick={share} disabled={!file || building}>
-      {#if building}<span class="spinner"></span>{:else}<Icon name="share" size={20} /> Partager{/if}
+    <button class="key key-butter go" onclick={share} disabled={!file || building}>
+      {#if building}<span class="spinner"></span>{:else}Partager <Icon name="arrow" size={20} stroke={2} />{/if}
     </button>
   </div>
-  <p class="foot">WhatsApp, Mail, AirDrop, Fichiers… apparaissent dans le menu de partage.</p>
+  <p class="foot">WhatsApp, Mail, AirDrop et Fichiers sont dans le menu de partage.</p>
 </Sheet>
 
 <style>
-  .file {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 6px 0 18px;
-  }
-  .ficon {
-    width: 48px;
-    height: 58px;
-    border-radius: 6px;
+  .head {
     display: grid;
-    place-items: center;
-    background: var(--bg-2);
-    color: var(--accent);
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 20px;
+    align-items: end;
+    padding: 2px 0 22px;
   }
-  .finfo {
+  .pv {
+    position: relative;
+    width: 92px;
+    aspect-ratio: 1 / 1.414;
+    transform: rotate(-2deg);
+  }
+  .pv :global(img) {
+    object-position: top;
+  }
+  .under {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: var(--sheet-shadow);
+    transform: translate(5px, 4px) rotate(3deg);
+  }
+  .fig {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 6px;
     min-width: 0;
   }
-  .fname {
-    font-weight: 500;
+  .size {
+    font-size: 76px;
+    line-height: 0.8;
+    transition: opacity 0.3s;
+  }
+  .size.dim {
+    opacity: 0.25;
+  }
+  .size small {
+    font-size: 26px;
+    margin-left: 4px;
+    font-weight: 700;
+  }
+  .what {
     font-size: 15px;
+    font-weight: 560;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .what em {
+    font-style: normal;
+    color: var(--signal);
+  }
+  .fname {
+    font-size: 13.5px;
+    color: var(--ink-3);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .fmeta {
-    font-size: 13px;
-    color: var(--ink-3);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .fmeta em {
-    color: var(--danger);
-    font-style: normal;
-  }
   .spinner.small {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
   }
   .group {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .label {
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+    font-size: 14px;
+    font-weight: 600;
   }
   .line {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 12px 0;
-    border-top: 1px solid var(--line);
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
   }
   .line div {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
   .line span {
-    font-size: 15.5px;
+    font-size: 16.5px;
+    font-weight: 540;
   }
   .line small {
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--ink-3);
   }
   .wm {
     width: 100%;
-    margin: 2px 0 8px;
+    margin: 0 0 8px;
   }
   .actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 12px;
   }
-  .actions .btn-ghost {
-    width: 52px;
+  .dl {
+    height: 64px;
     padding: 0;
   }
   .go {
-    flex: 1;
+    height: 64px;
+    font-size: 18px;
+    font-weight: 700;
   }
   .foot {
-    text-align: center;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--ink-3);
     margin: 12px 0 0;
+    text-align: center;
   }
 </style>

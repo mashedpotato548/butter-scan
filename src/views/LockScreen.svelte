@@ -21,14 +21,16 @@
 </script>
 
 <div class="lock" out:fade={{ duration: 360 }}>
-  <div class="mark">
-    <span></span><span></span><span></span><span></span>
+  <div class="top">
+    <h1 class="display">Butter<br />Scan</h1>
+    <div class="sheet-a" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
-  <h1 class="serif">Butter Scan</h1>
-  <p>{failed ? 'Échec de l’authentification' : 'Vos documents sont protégés'}</p>
-  <button class="btn btn-primary" onclick={unlock} disabled={busy}>
-    <Icon name="faceid" size={22} /> Déverrouiller
-  </button>
+  <div class="bottom">
+    <p class:bad={failed}>{failed ? 'Échec. Réessayez.' : 'Verrouillé'}</p>
+    <button class="key key-ink go" onclick={unlock} disabled={busy}>
+      <Icon name="faceid" size={22} /> Déverrouiller
+    </button>
+  </div>
 </div>
 
 <style>
@@ -38,34 +40,62 @@
     z-index: 500;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: var(--bg);
+    justify-content: space-between;
+    background: var(--field);
+    color: var(--field-ink);
+    padding: calc(var(--sat) + 24px) 20px calc(var(--sab) + 18px);
+    overflow: hidden;
   }
-  .mark {
+  .top {
     position: relative;
-    width: 56px;
-    height: 70px;
-    margin-bottom: 18px;
+    flex: 1;
   }
-  .mark span {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border: 0 solid var(--accent);
-  }
-  .mark span:nth-child(1) { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
-  .mark span:nth-child(2) { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
-  .mark span:nth-child(3) { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-  .mark span:nth-child(4) { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
   h1 {
-    font-size: 40px;
+    position: relative;
+    z-index: 1;
+    font-size: 108px;
+    line-height: 0.82;
     margin: 0;
   }
+  .sheet-a {
+    position: absolute;
+    right: -40px;
+    bottom: 40px;
+    width: 230px;
+    aspect-ratio: 1 / 1.414;
+    background: #fff;
+    border-radius: 3px;
+    box-shadow: var(--sheet-shadow);
+    rotate: 8deg;
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-a span {
+    height: 8px;
+    border-radius: 2px;
+    background: #121110;
+  }
+  .sheet-a span:nth-child(1) { width: 60%; height: 14px; }
+  .sheet-a span:nth-child(2) { width: 85%; background: #e9e6de; }
+  .sheet-a span:nth-child(3) { width: 70%; background: #e9e6de; }
+  .bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
   p {
-    color: var(--ink-3);
-    font-size: 14.5px;
-    margin: 0 0 30px;
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 4px;
+  }
+  p.bad {
+    color: var(--signal);
+  }
+  .go {
+    width: 100%;
+    height: 64px;
+    font-size: 18px;
   }
 </style>

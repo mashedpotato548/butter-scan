@@ -41,9 +41,23 @@
   })
 
   const theme = $derived(app.settings.theme === 'system' ? (dark ? 'dark' : 'light') : app.settings.theme)
+  const topName = $derived(nav.stack[nav.stack.length - 1].name)
+
+  // The status bar takes the colour of the surface under it on each screen.
+  const barColor = $derived.by(() => {
+    if (locked) return theme === 'dark' ? '#1d1a10' : '#f5da6b'
+    if (topName === 'camera' || topName === 'crop') return '#000000'
+    if (topName === 'library' || topName === 'doc' || topName === 'annotate' || topName === 'signatures')
+      return theme === 'dark' ? '#1d1a10' : '#f5da6b'
+    return theme === 'dark' ? '#0f0f0e' : '#ffffff'
+  })
+
   $effect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d0d0c' : '#f5f2ec')
+  })
+  $effect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColor)
+    document.documentElement.style.background = barColor
   })
 
   // ---- screen transitions -------------------------------------------------------
@@ -53,32 +67,33 @@
     if (nav.dir <= 0) return { duration: 0 }
     if (modal(name))
       return {
-        duration: 460,
+        duration: 520,
         css: (t: number) => {
-          const e = 1 - Math.pow(1 - t, 4)
-          return `transform: translate3d(0, ${(1 - e) * 100}%, 0)`
+          const e = 1 - Math.pow(1 - t, 5)
+          return `transform: translate3d(0, ${(1 - e) * 100}%, 0); border-radius: ${(1 - e) * 40}px`
         },
       }
     return {
-      duration: 480,
+      duration: 500,
       css: (t: number) => {
         const e = 1 - Math.pow(1 - t, 4)
-        return `transform: translate3d(${(1 - e) * 100}%, 0, 0); box-shadow: -20px 0 50px rgba(0,0,0,${0.12 * e})`
+        return `transform: translate3d(${(1 - e) * 100}%, 0, 0)`
       },
     }
   }
   function leave(node: HTMLElement, { name }: { name: string }) {
+    if (nav.instant) return { duration: 0 }
     const from = swipeX / (node.offsetWidth || 1)
     if (modal(name))
       return {
-        duration: 380,
+        duration: 420,
         css: (t: number) => {
-          const e = Math.pow(t, 2)
-          return `transform: translate3d(0, ${(1 - e) * 100}%, 0)`
+          const e = Math.pow(t, 2.2)
+          return `transform: translate3d(0, ${(1 - e) * 100}%, 0); border-radius: ${(1 - t) * 40}px`
         },
       }
     return {
-      duration: from > 0 ? 260 : 400,
+      duration: from > 0 ? 260 : 420,
       css: (t: number) => {
         const u = 1 - t
         const e = 1 - Math.pow(1 - u, 3)
@@ -113,6 +128,7 @@
     if (!swiping) return
     swiping = false
     if (swipeX > window.innerWidth * 0.33) {
+      nav.swiping = true
       pop()
       setTimeout(() => (swipeX = 0), 300)
     } else swipeX = 0
@@ -121,6 +137,7 @@
 
 <div
   class="stack"
+  class:vt={nav.vt}
   onpointerdowncapture={edgeDown}
   onpointermove={edgeMove}
   onpointerup={edgeUp}
@@ -136,7 +153,7 @@
       class:behind={!isTop && !topModal}
       class:modal={modal(s.name)}
       class:hidden={i < nav.stack.length - 2}
-      style:transform={isTop && swipeX ? `translate3d(${swipeX}px,0,0)` : behind && swipeX ? `translate3d(${-30 + (30 * swipeX) / window.innerWidth}%,0,0)` : undefined}
+      style:transform={isTop && swipeX ? `translate3d(${swipeX}px,0,0)` : behind && swipeX ? `translate3d(${-24 + (24 * swipeX) / window.innerWidth}%,0,0)` : undefined}
       style:transition={swipeX && !swiping ? 'transform .3s var(--ease)' : swiping ? 'none' : undefined}
       in:enter={{ name: s.name }}
       out:leave={{ name: s.name }}
@@ -165,22 +182,23 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: var(--bg);
+    background: #000;
   }
   .layer {
     position: absolute;
     inset: 0;
-    background: var(--bg);
+    overflow: hidden;
+    background: var(--paper);
     will-change: transform;
-    transition: transform 0.48s var(--ease), filter 0.48s var(--ease);
-    contain: strict;
+    transition: transform 0.5s var(--ease), opacity 0.5s var(--ease);
+    box-shadow: -1px 0 0 rgba(0, 0, 0, 0.08);
   }
   .layer.behind:not(.modal) {
-    transform: translate3d(-30%, 0, 0);
-    filter: brightness(0.94);
+    transform: translate3d(-24%, 0, 0);
+    opacity: 0.55;
   }
-  :global([data-theme='dark']) .layer.behind:not(.modal) {
-    filter: brightness(0.7);
+  .stack.vt .layer {
+    transition: none;
   }
   .layer.hidden {
     visibility: hidden;

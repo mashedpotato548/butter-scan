@@ -1,3 +1,4 @@
+import { tick } from 'svelte'
 import { docs as docsDb, folders as foldersDb, kv, pages as pagesDb, putBlob, signatures as sigDb, uid, getBlob, deleteBlobs } from './db'
 import { defaultSettings, type Doc, type FilterId, type Folder, type Layout, type Page, type Quad, type Rotation, type Settings, type Signature, ID_ASPECT } from './types'
 import { vision } from './vision/vision'
@@ -14,13 +15,72 @@ export type Screen =
   | { name: 'settings' }
   | { name: 'signatures' }
 
-export const nav = $state({ stack: [{ name: 'library' }] as Screen[], dir: 1 as 1 | 0 | -1 })
+export const nav = $state({
+  stack: [{ name: 'library' }] as Screen[],
+  dir: 1 as 1 | 0 | -1,
+  /** leave transitions run instantly (a view transition animates instead) */
+  instant: false,
+  /** id of the document morphing between its index card and its open page */
+  morph: null as string | null,
+  /** true while a view transition is running: layer slides are disabled */
+  vt: false,
+  /** set by the edge-swipe gesture so the pop doesn't morph */
+  swiping: false,
+})
+
+const canMorph = () =>
+  typeof document !== 'undefined' &&
+  'startViewTransition' in document &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+let morphReady: (() => void) | null = null
+/** Called by the document view once its first page image is painted. */
+export function morphPainted() {
+  morphReady?.()
+  morphReady = null
+}
+
+async function withMorph(id: string, change: () => void, waitPaint: boolean) {
+  nav.morph = id
+  await tick()
+  nav.vt = true
+  const vt = (document as Document & { startViewTransition: (cb: () => Promise<void>) => { finished: Promise<void> } }).startViewTransition(
+    async () => {
+      change()
+      await tick()
+      if (waitPaint) await Promise.race([new Promise<void>((r) => (morphReady = r)), new Promise((r) => setTimeout(r, 320))])
+    },
+  )
+  try {
+    await vt.finished
+  } finally {
+    nav.vt = false
+    nav.instant = false
+    nav.morph = null
+  }
+}
 
 export function push(s: Screen) {
   nav.dir = 1
   nav.stack.push(s)
   history.pushState({ depth: nav.stack.length }, '')
 }
+
+/** Opens a document from the index: its card grows into the open page. */
+export function openDoc(id: string) {
+  const s: Screen = { name: 'doc', id }
+  if (!canMorph()) return push(s)
+  void withMorph(
+    id,
+    () => {
+      nav.dir = 0
+      nav.stack.push(s)
+      history.pushState({ depth: nav.stack.length }, '')
+    },
+    true,
+  )
+}
+
 export function pop() {
   if (nav.stack.length <= 1) return
   history.back()
@@ -35,6 +95,22 @@ export function initHistory() {
   window.addEventListener('popstate', (e) => {
     const depth = (e.state?.depth as number) ?? 1
     if (depth < nav.stack.length) {
+      const leaving = nav.stack[nav.stack.length - 1]
+      const below = nav.stack[depth - 1]
+      const morph = leaving.name === 'doc' && below?.name === 'library' && depth === nav.stack.length - 1 && !nav.swiping && canMorph()
+      nav.swiping = false
+      if (morph) {
+        void withMorph(
+          (leaving as { id: string }).id,
+          () => {
+            nav.dir = -1
+            nav.instant = true
+            nav.stack.length = Math.max(1, depth)
+          },
+          false,
+        )
+        return
+      }
       nav.dir = -1
       nav.stack.length = Math.max(1, depth)
     } else if (depth > nav.stack.length) {

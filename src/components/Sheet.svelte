@@ -20,12 +20,12 @@
     onclose?.()
   }
 
-  function slide(node: HTMLElement, { duration = 420 } = {}) {
+  function slide(node: HTMLElement, { duration = 440 } = {}) {
     return {
       duration,
       css: (t: number) => {
         const e = 1 - Math.pow(1 - t, 4)
-        return `transform: translate3d(0, ${(1 - e) * 100}%, 0)`
+        return `transform: translate3d(0, ${(1 - e) * 104}%, 0)`
       },
     }
   }
@@ -37,33 +37,35 @@
   }
   function move(e: PointerEvent) {
     if (!dragging) return
-    dragY = Math.max(0, e.clientY - startY)
+    const d = e.clientY - startY
+    // rubber band upwards, free downwards
+    dragY = d > 0 ? d : -Math.sqrt(-d) * 2
   }
   function up() {
     if (!dragging) return
     dragging = false
     const h = panel?.offsetHeight ?? 400
-    if (dragY > Math.min(140, h * 0.3)) close()
+    if (dragY > Math.min(130, h * 0.28)) close()
     dragY = 0
   }
 </script>
 
 {#if open}
-  <div class="scrim" transition:fade={{ duration: 280 }} onclick={close} role="presentation"></div>
+  <div class="scrim" transition:fade={{ duration: 260 }} onclick={close} role="presentation"></div>
   <div
-    class="sheet"
+    class="panel"
     class:tall
     bind:this={panel}
     transition:slide
     style:transform={dragY ? `translate3d(0, ${dragY}px, 0)` : undefined}
-    style:transition={dragging ? 'none' : 'transform 0.4s var(--ease)'}
+    style:transition={dragging ? 'none' : 'transform 0.42s var(--ease)'}
     role="dialog"
     aria-modal="true"
     aria-label={title}
   >
     <div class="grip" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} role="presentation">
-      <span></span>
-      {#if title}<h2 class="serif">{title}</h2>{/if}
+      <span class="bar"></span>
+      {#if title}<h2 class="title">{title}</h2>{/if}
     </div>
     <div class="content scroll">
       {@render children()}
@@ -77,44 +79,44 @@
     inset: 0;
     background: var(--scrim);
     z-index: 80;
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
   }
-  .sheet {
+  .panel {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 6px;
+    right: 6px;
+    bottom: calc(var(--sab) + 6px);
     z-index: 81;
-    max-height: 88%;
+    max-height: calc(92% - var(--sat));
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border-radius: 28px 28px 0 0;
-    box-shadow: var(--shadow-float);
-    padding-bottom: calc(var(--sab) + 12px);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 32px;
+    padding-bottom: 10px;
     will-change: transform;
+    box-shadow: 0 -1px 0 var(--rule);
   }
-  .sheet.tall {
-    height: 88%;
+  .panel.tall {
+    height: calc(92% - var(--sat));
   }
   .grip {
-    padding: 10px 24px 6px;
+    padding: 10px 24px 4px;
     touch-action: none;
     flex-shrink: 0;
   }
-  .grip span {
+  .bar {
     display: block;
-    width: 36px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--line-2);
-    margin: 0 auto 14px;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--rule-2);
+    margin: 0 auto 16px;
   }
   h2 {
-    margin: 0 0 6px;
-    font-size: 28px;
-    line-height: 1.1;
+    margin: 0 0 8px;
+    font-size: 34px;
+    font-stretch: 70%;
+    font-weight: 800;
   }
   .content {
     padding: 4px 24px 8px;

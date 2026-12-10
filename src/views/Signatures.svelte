@@ -122,16 +122,16 @@
 
 <div class="sigs">
   <header>
-    <button class="icon-btn" onclick={pop} aria-label="Retour"><Icon name="back" /></button>
-    <span class="serif ttl">Signature</span>
-    <span style="width:44px"></span>
+    <button class="round quiet" onclick={pop} aria-label="Retour"><Icon name="back" /></button>
+    <h1 class="display ttl">Signature</h1>
   </header>
 
   <div class="padwrap">
     <div class="pad">
       <canvas bind:this={canvas} onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}></canvas>
+      <span class="x">×</span>
       <span class="baseline"></span>
-      {#if empty}<span class="ph serif" transition:fade={{ duration: 200 }}>Signez ici</span>{/if}
+      {#if empty}<span class="ph" transition:fade={{ duration: 200 }}>Signez avec le doigt</span>{/if}
     </div>
     <div class="tools">
       <div class="inks">
@@ -141,12 +141,12 @@
       </div>
       <button class="link" onclick={clear} disabled={empty}>Effacer</button>
     </div>
-    <button class="btn btn-primary full" onclick={save} disabled={empty}>Enregistrer la signature</button>
+    <button class="key key-ink full" onclick={save} disabled={empty}>Enregistrer</button>
   </div>
 
   {#if app.signatures.length}
     <div class="saved">
-      <span class="eyebrow">Mes signatures</span>
+      <h2 class="title">Enregistrées <sup class="num">{app.signatures.length}</sup></h2>
       <div class="list">
         {#each app.signatures as s (s.id)}
           <div class="item" transition:fade>
@@ -165,28 +165,32 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: var(--field);
+    color: var(--field-ink);
     overflow-y: auto;
   }
   header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: calc(var(--sat) + 4px) 8px 4px;
+    gap: 6px;
+    padding: calc(var(--sat) + 4px) 10px 0;
   }
   .ttl {
-    font-size: 22px;
+    font-size: 40px;
+    line-height: 1;
+    margin: 0;
   }
   .padwrap {
-    padding: 10px 20px 0;
+    padding: 14px 14px 0;
   }
   .pad {
     position: relative;
-    height: 240px;
-    border-radius: 20px;
-    background: #fdfcf9;
-    box-shadow: var(--shadow-paper);
+    height: 260px;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: var(--sheet-shadow);
     overflow: hidden;
+    rotate: -0.6deg;
   }
   canvas {
     position: absolute;
@@ -195,82 +199,107 @@
     height: 100%;
     touch-action: none;
   }
+  .x {
+    position: absolute;
+    left: 24px;
+    bottom: 64px;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 300;
+    color: #121110;
+    pointer-events: none;
+  }
   .baseline {
     position: absolute;
-    left: 28px;
-    right: 28px;
+    left: 24px;
+    right: 24px;
     bottom: 62px;
-    height: 1px;
-    background: rgba(0, 0, 0, 0.12);
+    height: 1.5px;
+    background: #121110;
     pointer-events: none;
   }
   .ph {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 40%;
-    text-align: center;
-    font-size: 30px;
-    font-style: italic;
-    color: rgba(0, 0, 0, 0.18);
+    left: 24px;
+    bottom: 34px;
+    font-size: 12.5px;
+    color: #8f8a80;
     pointer-events: none;
   }
   .tools {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 4px;
+    padding: 16px 4px 12px;
   }
   .inks {
     display: flex;
-    gap: 12px;
+    gap: 14px;
   }
   .inkdot {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px transparent;
-    transition: box-shadow 0.2s;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 2px var(--field), 0 0 0 3px transparent;
+    transition: box-shadow 0.2s, transform 0.2s var(--ease-out);
   }
   .inkdot.on {
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 2.5px var(--field), 0 0 0 4.5px var(--field-ink);
+    transform: rotate(-6deg);
   }
   .link {
-    font-size: 15px;
-    color: var(--ink-2);
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--field-ink);
+    box-shadow: inset 0 0 0 1.5px currentColor;
   }
   .link:disabled {
-    opacity: 0.35;
+    opacity: 0.3;
   }
   .full {
     width: 100%;
   }
   .saved {
-    padding: 30px 20px calc(var(--sab) + 20px);
+    padding: 34px 14px calc(var(--sab) + 20px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1;
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--field-ink);
+  }
+  h2 sup {
+    font-size: 13px;
+    vertical-align: top;
+    margin-left: 2px;
   }
   .list {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 10px;
+    margin-top: 14px;
   }
   .item {
     position: relative;
-    height: 80px;
-    border-radius: 14px;
-    background: #fdfcf9;
-    box-shadow: inset 0 0 0 1px var(--line);
-    padding: 10px 14px;
+    height: 84px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: var(--sheet-shadow);
+    padding: 12px 16px;
   }
   .del {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
+    top: 4px;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     display: grid;
     place-items: center;
-    color: #8a857d;
+    color: #8f8a80;
   }
 </style>

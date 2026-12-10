@@ -19,33 +19,33 @@
   .seg {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(var(--n), 1fr);
-    background: var(--bg-2);
-    border-radius: 14px;
-    padding: 3px;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    border-radius: 16px;
+    padding: 4px;
+    background: var(--paper-2);
   }
   .thumb {
     position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc((100% - 6px) / var(--n));
-    border-radius: 11px;
-    background: var(--surface-2);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--line);
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / var(--n));
+    border-radius: 12px;
+    background: var(--ink);
     transform: translateX(calc(100% * var(--i)));
-    transition: transform 0.42s var(--ease);
+    transition: transform 0.44s var(--ease);
   }
   button {
     position: relative;
-    height: 36px;
-    font-size: 13.5px;
+    height: 40px;
+    font-size: 15px;
+    font-weight: 560;
+    font-stretch: 88%;
     color: var(--ink-2);
-    transition: color 0.25s;
+    transition: color 0.3s;
     white-space: nowrap;
   }
   button.active {
-    color: var(--ink);
-    font-weight: 500;
+    color: var(--paper);
   }
 </style>

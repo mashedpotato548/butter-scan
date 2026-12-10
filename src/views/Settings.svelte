@@ -64,21 +64,20 @@
 
 <div class="set">
   <header>
-    <button class="icon-btn" onclick={pop} aria-label="Retour"><Icon name="back" /></button>
-    <span class="serif ttl">Réglages</span>
-    <span style="width:44px"></span>
+    <button class="round quiet" onclick={pop} aria-label="Retour"><Icon name="back" /></button>
   </header>
 
   <main class="scroll">
+    <h1 class="display ttl">Réglages</h1>
     <section>
-      <span class="eyebrow">Apparence</span>
+      <h2 class="title">Apparence</h2>
       <div class="pad">
         <Segmented bind:value={s.theme} onchange={save} options={[{ value: 'system', label: 'Auto' }, { value: 'light', label: 'Clair' }, { value: 'dark', label: 'Sombre' }]} />
       </div>
     </section>
 
     <section>
-      <span class="eyebrow">Numérisation</span>
+      <h2 class="title">Numérisation</h2>
       <Row label="Capture automatique" hint="Déclenche dès que le document est stable">
         <Toggle bind:checked={s.autoCapture} onchange={save} />
       </Row>
@@ -88,7 +87,7 @@
     </section>
 
     <section>
-      <span class="eyebrow">PDF</span>
+      <h2 class="title">PDF</h2>
       <div class="pad">
         <span class="sub">Qualité par défaut</span>
         <Segmented bind:value={s.quality} onchange={save} options={(['light', 'standard', 'max'] as const).map((q) => ({ value: q, label: QUALITIES[q].label }))} />
@@ -112,7 +111,7 @@
     </section>
 
     <section>
-      <span class="eyebrow">Confidentialité</span>
+      <h2 class="title">Confidentialité</h2>
       <Row label="Verrouillage" hint={bio ? 'Face ID, empreinte ou code de l’appareil' : 'Non disponible sur cet appareil'}>
         <Toggle checked={s.lock} onchange={toggleLock} />
       </Row>
@@ -122,16 +121,19 @@
           <Segmented bind:value={s.lockDelay} onchange={save} options={[{ value: 0, label: 'Immédiat' }, { value: 60_000, label: '1 min' }, { value: 300_000, label: '5 min' }]} />
         </div>
       {/if}
-      <p class="note">Vos documents restent uniquement sur ce téléphone : aucun envoi vers un serveur, aucun compte.</p>
+      <p class="vow">Vos documents ne quittent jamais ce téléphone. Pas de serveur, pas de compte.</p>
     </section>
 
     <section>
-      <span class="eyebrow">Stockage</span>
+      <h2 class="title">Stockage</h2>
       <Row label="Espace utilisé" hint={usage ? `${bytes(usage.used)} sur ${bytes(usage.quota)} disponibles` : '—'} />
       <Row label="Stockage protégé" hint={persisted ? 'Le système ne supprimera pas vos documents' : 'Installez l’app sur l’écran d’accueil pour le protéger'} />
     </section>
 
-    <p class="sig serif">Butter Scan <em>{version}</em></p>
+    <div class="colophon">
+      <span class="display">Butter<br />Scan</span>
+      <span class="ver num">v{version}</span>
+    </div>
   </main>
 </div>
 
@@ -159,7 +161,7 @@
 <Sheet bind:open={wmOpen} title="Filigrane">
   <form class="form" onsubmit={(e) => { e.preventDefault(); save(); wmOpen = false }}>
     <input class="field" bind:value={s.watermarkText} />
-    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <button class="key key-ink" type="submit">Enregistrer</button>
   </form>
 </Sheet>
 
@@ -169,33 +171,42 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: var(--paper);
   }
   header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: calc(var(--sat) + 4px) 8px 4px;
+    padding: calc(var(--sat) + 4px) 10px 0;
   }
   .ttl {
-    font-size: 22px;
+    font-size: 64px;
+    line-height: 0.9;
+    margin: 4px 0 8px;
   }
   main {
     flex: 1;
-    padding: 0 24px calc(var(--sab) + 30px);
+    padding: 0 20px calc(var(--sab) + 24px);
   }
   section {
-    margin-top: 26px;
+    margin-top: 34px;
+  }
+  h2 {
+    font-size: 24px;
+    line-height: 1;
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
   }
   .pad {
-    padding: 12px 0;
+    padding: 14px 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    border-bottom: 1px solid var(--rule);
   }
   .sub {
     font-size: 14px;
+    font-weight: 560;
     color: var(--ink-2);
   }
   .note {
@@ -204,18 +215,37 @@
     color: var(--ink-3);
     margin: 12px 0 0;
   }
+  .vow {
+    margin: 14px 0 0;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 560;
+  }
   .tick {
-    color: var(--accent);
+    color: var(--ink);
     display: grid;
   }
-  .sig {
-    text-align: center;
-    font-size: 20px;
-    color: var(--ink-3);
-    margin: 44px 0 0;
+  .colophon {
+    margin-top: 48px;
+    padding: 22px 22px 20px;
+    border-radius: 26px;
+    background: var(--butter);
+    color: var(--butter-ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
   }
-  .sig em {
-    font-size: 15px;
+  .colophon .display {
+    font-size: 52px;
+    line-height: 0.86;
+  }
+  .ver {
+    font-size: 13px;
+    font-weight: 650;
   }
   .form {
     display: flex;

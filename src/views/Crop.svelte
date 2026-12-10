@@ -113,9 +113,9 @@
 
 <div class="crop">
   <header>
-    <button class="link" onclick={pop}>Annuler</button>
-    <span class="serif ttl">Recadrer</span>
-    <button class="link strong" onclick={save} disabled={saving}>{#if saving}<span class="spinner"></span>{:else}OK{/if}</button>
+    <button class="round" onclick={pop} aria-label="Annuler"><Icon name="close" size={20} /></button>
+    <span class="display ttl">Recadrer</span>
+    <span class="hint">Glissez les coins</span>
   </header>
 
   <div class="area" bind:this={area} onpointermove={move} onpointerup={up} onpointercancel={up} role="presentation">
@@ -164,9 +164,10 @@
     {/if}
   </div>
 
-  <footer>
-    <button class="opt" onclick={() => { haptic(); quad = full() }}><Icon name="grid" size={22} /><span>Tout</span></button>
-    <button class="opt" onclick={auto}><Icon name="auto" size={22} /><span>Auto</span></button>
+  <footer class="deck">
+    <button class="key key-deck" onclick={() => { haptic(); quad = full() }}><Icon name="grid" size={20} /><span>Page entière</span></button>
+    <button class="key key-deck" onclick={auto}><Icon name="auto" size={20} /><span>Auto</span></button>
+    <button class="key key-butter ok" onclick={save} disabled={saving}>{#if saving}<span class="spinner"></span>{:else}Valider{/if}</button>
   </footer>
 </div>
 
@@ -176,31 +177,28 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    background: #0b0b0b;
+    background: #000;
     color: #fff;
   }
   header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    padding: calc(var(--sat) + 6px) 20px 6px;
-    height: calc(var(--sat) + 56px);
+    gap: 12px;
+    padding: calc(var(--sat) + 8px) 16px 10px;
+  }
+  header .round {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
   }
   .ttl {
-    font-size: 22px;
+    font-size: 34px;
+    line-height: 1;
+    color: var(--butter);
   }
-  .link {
-    font-size: 16px;
-    color: rgba(255, 255, 255, 0.75);
-    min-width: 60px;
-    text-align: left;
-  }
-  .link.strong {
-    color: #d9bd88;
-    font-weight: 600;
-    text-align: right;
-    display: flex;
-    justify-content: flex-end;
+  .hint {
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.5);
   }
   .area {
     position: relative;
@@ -219,8 +217,8 @@
   }
   .edge {
     fill: none;
-    stroke: #d9bd88;
-    stroke-width: 1.5;
+    stroke: var(--butter);
+    stroke-width: 2;
   }
   .handle,
   .mid {
@@ -233,33 +231,31 @@
     touch-action: none;
   }
   .handle span {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid #d9bd88;
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(4px);
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    background: var(--butter);
+    box-shadow: 0 0 0 2px #000, 0 4px 12px rgba(0, 0, 0, 0.5);
     transition: transform 0.2s var(--ease-out);
   }
   .handle.on span {
-    transform: scale(1.3);
-    background: rgba(217, 189, 136, 0.35);
+    transform: scale(1.35) rotate(45deg);
   }
   .mid span {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #d9bd88;
-    opacity: 0.85;
+    width: 18px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--butter);
+    box-shadow: 0 0 0 2px #000;
   }
   .loupe {
     position: absolute;
     top: 16px;
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
+    width: 116px;
+    height: 116px;
+    border-radius: 18px;
     overflow: hidden;
-    box-shadow: 0 0 0 2px #fff, 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 3px var(--butter), 0 14px 34px rgba(0, 0, 0, 0.6);
     pointer-events: none;
   }
   .lens {
@@ -272,19 +268,19 @@
   .cross::after {
     content: '';
     position: absolute;
-    background: #d9bd88;
+    background: var(--butter);
   }
   .cross::before {
     left: 50%;
-    top: 35%;
-    bottom: 35%;
-    width: 1px;
+    top: 30%;
+    bottom: 30%;
+    width: 1.5px;
   }
   .cross::after {
     top: 50%;
-    left: 35%;
-    right: 35%;
-    height: 1px;
+    left: 30%;
+    right: 30%;
+    height: 1.5px;
   }
   .center {
     position: absolute;
@@ -293,17 +289,18 @@
     place-items: center;
   }
   footer {
-    display: flex;
-    justify-content: center;
-    gap: 48px;
-    padding: 12px 0 calc(var(--sab) + 16px);
-  }
-  .opt {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
     gap: 6px;
-    font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.8);
+    margin-top: 10px;
+  }
+  footer .key {
+    padding: 0 16px;
+  }
+  footer .key span {
+    font-size: 14px;
+  }
+  .ok {
+    font-size: 17px;
   }
 </style>

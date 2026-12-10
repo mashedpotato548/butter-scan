@@ -149,8 +149,8 @@
   </div>
   {#if selecting}
     <div class="acts">
-      <button class="btn btn-ghost" disabled={!selected.length} onclick={extract}>Extraire en PDF</button>
-      <button class="btn btn-ghost danger" disabled={!selected.length} onclick={del}>Supprimer</button>
+      <button class="key key-line" disabled={!selected.length} onclick={extract}>Extraire en PDF</button>
+      <button class="key key-line danger" disabled={!selected.length} onclick={del}>Supprimer</button>
     </div>
   {/if}
 </Sheet>
@@ -173,8 +173,13 @@
     color: var(--ink-3);
   }
   .link {
-    font-size: 15px;
-    color: var(--accent);
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 650;
+    background: var(--paper-2);
+    color: var(--ink);
   }
   .grid {
     display: grid;
@@ -195,45 +200,53 @@
     aspect-ratio: 1 / 1.3;
     display: grid;
     place-items: center;
-    background: var(--surface-2);
-    box-shadow: var(--shadow-paper);
-    border-radius: 4px;
+    background: #fff;
+    box-shadow: var(--sheet-shadow);
+    border-radius: 3px;
     overflow: hidden;
     transition: transform 0.3s var(--ease), opacity 0.2s, box-shadow 0.2s;
   }
   .cell.sel .thumb {
-    box-shadow: 0 0 0 2px var(--accent), var(--shadow-paper);
-    transform: scale(0.95);
+    box-shadow: 0 0 0 3px var(--butter), 0 0 0 4.5px var(--ink);
+    transform: scale(0.93) rotate(-1.5deg);
   }
   .cell.ghost .thumb {
     opacity: 0.25;
   }
   .add .thumb {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--line-2);
-    color: var(--ink-3);
+    background: var(--butter);
+    box-shadow: none;
+    color: var(--butter-ink);
   }
   .num {
-    font-size: 12px;
-    color: var(--ink-3);
+    align-self: flex-start;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 800;
+    font-stretch: 68%;
+    color: var(--ink);
+  }
+  .add .num {
+    font-size: 15px;
+    font-stretch: 85%;
+    padding-top: 4px;
   }
   .check {
     position: absolute;
     top: 6px;
     right: 6px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
     display: grid;
     place-items: center;
-    border: 1.5px solid #fff;
-    background: rgba(0, 0, 0, 0.2);
+    border: 2px solid #121110;
+    background: rgba(255, 255, 255, 0.85);
     color: transparent;
   }
   .check.on {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--butter);
+    color: #121110;
   }
   .acts {
     position: sticky;
@@ -241,13 +254,14 @@
     display: flex;
     gap: 10px;
     padding: 10px 0 4px;
-    background: var(--surface);
+    background: var(--paper);
   }
-  .acts .btn {
+  .acts .key {
     flex: 1;
   }
   .danger {
-    color: var(--danger);
+    color: var(--signal);
+    box-shadow: inset 0 0 0 1.5px var(--signal);
   }
   .drag {
     position: fixed;
@@ -256,11 +270,12 @@
     z-index: 300;
     width: 96px;
     aspect-ratio: 1 / 1.3;
-    background: var(--surface-2);
-    border-radius: 4px;
+    background: #fff;
+    border-radius: 3px;
     overflow: hidden;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 3px var(--butter), 0 24px 44px rgba(0, 0, 0, 0.35);
     pointer-events: none;
     scale: 1.08;
+    rotate: -3deg;
   }
 </style>

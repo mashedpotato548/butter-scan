@@ -16,32 +16,31 @@
 
 <style>
   .toggle {
-    width: 50px;
-    height: 30px;
-    border-radius: 999px;
-    background: var(--line-2);
+    width: 54px;
+    height: 32px;
+    border-radius: 11px;
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 1.5px var(--rule-2);
     position: relative;
-    transition: background 0.3s var(--ease);
+    transition: background-color 0.3s var(--ease), box-shadow 0.3s;
     flex-shrink: 0;
   }
   .toggle.on {
     background: var(--ink);
+    box-shadow: none;
   }
   span {
     position: absolute;
-    top: 3px;
-    left: 3px;
+    top: 4px;
+    left: 4px;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
-    background: var(--surface-2);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-    transition: transform 0.38s var(--ease);
-  }
-  :global([data-theme='dark']) .toggle.on span {
-    background: #121211;
+    border-radius: 8px;
+    background: var(--ink-3);
+    transition: transform 0.4s var(--ease), background-color 0.3s;
   }
   .on span {
-    transform: translateX(20px);
+    transform: translateX(22px);
+    background: var(--butter);
   }
 </style>

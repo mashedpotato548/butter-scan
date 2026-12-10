@@ -142,9 +142,9 @@
 
 <div class="ann">
   <header>
-    <button class="link" onclick={pop}>Annuler</button>
-    <span class="serif ttl">{tool === 'signature' ? 'Signer' : 'Masquer'}</span>
-    <button class="link strong" onclick={save}>OK</button>
+    <button class="round quiet" onclick={pop} aria-label="Annuler"><Icon name="close" size={22} /></button>
+    <span class="display ttl">{tool === 'signature' ? 'Signer' : 'Masquer'}</span>
+    <span class="count num">{visible.filter((o) => o.kind === tool).length || ''}</span>
   </header>
 
   <div
@@ -184,7 +184,7 @@
     {/if}
   </div>
 
-  <footer>
+  <footer class="deck">
     {#if tool === 'signature'}
       <div class="sigs">
         {#each app.signatures as s (s.id)}
@@ -194,10 +194,11 @@
         {/each}
         <button class="sig new" onclick={() => push({ name: 'signatures' })} aria-label="Gérer les signatures"><Icon name="plus" size={22} /></button>
       </div>
-      <p class="tip">Déplacez la signature, ajustez sa taille par le coin, ou touchez-en une autre.</p>
+      <p class="tip">Déplacez-la, tirez le coin pour la taille, ou touchez une autre signature.</p>
     {:else}
-      <p class="tip">Glissez sur la page pour masquer une zone (IBAN, n° de sécurité sociale…).<br />Le masque est définitif dans le PDF envoyé.</p>
+      <p class="tip">Tracez un rectangle sur la zone à cacher (IBAN, n° de sécu…). Le masque est gravé dans le PDF envoyé.</p>
     {/if}
+    <button class="key key-butter ok" onclick={save}>Valider</button>
   </footer>
 </div>
 
@@ -207,29 +208,25 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    background: var(--bg-2);
+    background: var(--field);
+    color: var(--field-ink);
   }
   header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
     align-items: center;
-    justify-content: space-between;
-    padding: calc(var(--sat) + 6px) 20px 6px;
-    height: calc(var(--sat) + 56px);
-    background: var(--bg);
+    gap: 10px;
+    padding: calc(var(--sat) + 8px) 14px 0;
   }
   .ttl {
-    font-size: 22px;
+    font-size: 40px;
+    line-height: 1;
+    text-align: center;
   }
-  .link {
-    font-size: 16px;
-    color: var(--ink-2);
-    min-width: 60px;
-    text-align: left;
-  }
-  .link.strong {
-    color: var(--accent);
-    font-weight: 600;
-    text-align: right;
+  .count {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
   }
   .area {
     position: relative;
@@ -240,7 +237,7 @@
   .page {
     position: absolute;
     background: #fff;
-    box-shadow: var(--shadow-paper);
+    box-shadow: var(--sheet-shadow);
   }
   .ov {
     position: absolute;
@@ -253,12 +250,12 @@
     background: #000;
   }
   .ov.redact.sel {
-    outline: 1.5px solid var(--accent);
+    outline: 2px solid var(--signal);
     outline-offset: 2px;
   }
   .ov.signature.sel {
-    outline: 1px dashed var(--accent);
-    outline-offset: 4px;
+    outline: 2px solid #121110;
+    outline-offset: 5px;
   }
   .ov img {
     width: 100%;
@@ -269,64 +266,72 @@
   }
   .del {
     position: absolute;
-    top: -14px;
-    left: -14px;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--bg);
+    top: -16px;
+    left: -16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--signal);
+    color: #fff;
     display: grid;
     place-items: center;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
   .rs {
     position: absolute;
-    right: -14px;
-    bottom: -14px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 3px solid var(--surface-2);
+    right: -15px;
+    bottom: -15px;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background: var(--butter);
+    border: 2.5px solid #121110;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     touch-action: none;
   }
   footer {
-    background: var(--bg);
-    padding: 14px 20px calc(var(--sab) + 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
   }
   .sigs {
     display: flex;
-    gap: 10px;
+    gap: 6px;
     overflow-x: auto;
-    padding-bottom: 6px;
+    scrollbar-width: none;
   }
   .sig {
     flex: 0 0 auto;
-    width: 110px;
-    height: 56px;
-    border-radius: 12px;
+    width: 116px;
+    height: 60px;
+    border-radius: 16px;
     background: #fff;
-    box-shadow: inset 0 0 0 1px var(--line-2);
     display: grid;
     place-items: center;
-    padding: 6px 10px;
+    padding: 8px 12px;
+    transition: transform 0.2s var(--ease-out);
+  }
+  .sig:active {
+    transform: scale(0.95);
   }
   .sig img {
     max-width: 100%;
     max-height: 100%;
   }
   .sig.new {
-    width: 56px;
-    background: transparent;
-    color: var(--ink-2);
+    width: 60px;
+    background: var(--deck-2);
+    color: var(--deck-ink);
   }
   .tip {
     font-size: 12.5px;
-    color: var(--ink-3);
-    text-align: center;
-    margin: 8px 0 0;
-    line-height: 1.5;
+    color: var(--deck-ink-2);
+    margin: 0 6px;
+    line-height: 1.45;
+  }
+  .ok {
+    width: 100%;
+    font-size: 17px;
   }
 </style>

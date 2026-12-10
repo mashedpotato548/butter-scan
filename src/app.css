@@ -1,54 +1,57 @@
-@import '@fontsource/instrument-serif/400.css';
-@import '@fontsource/instrument-serif/400-italic.css';
+/* VOICE   everyday tool for paper, quiet and exact, made like an object
+   IDEA    a desk instrument: a butter-yellow tray where sheets lie, a black control deck with keys
+   PICTURE the paper itself, always drawn as a real white sheet lying on the yellow field
+   COLOUR  butter #F5DA6B fields, paper white, ink #121110, vermilion #E5432B for the one critical signal
+   TYPE    Archivo variable: condensed 800 for figures and titles, normal width for reading
+   LAYOUT  yellow field at the top (the tray / the desk), white index below, black deck docked at the bottom */
+
+@import '@fontsource-variable/archivo/wdth.css';
 
 :root {
-  --bg: #f5f2ec;
-  --bg-2: #efebe3;
-  --surface: #fbfaf7;
-  --surface-2: #ffffff;
-  --ink: #151413;
-  --ink-2: #57534c;
-  --ink-3: #9a948a;
-  --line: rgba(21, 20, 19, 0.08);
-  --line-2: rgba(21, 20, 19, 0.14);
-  --accent: #a8864f;
-  --accent-soft: rgba(168, 134, 79, 0.14);
-  --danger: #b4463a;
-  --shadow-paper: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 24px -8px rgba(40, 30, 10, 0.18);
-  --shadow-float: 0 10px 40px -10px rgba(20, 15, 5, 0.35);
-  --scrim: rgba(18, 16, 12, 0.32);
-  --primary-bg: #151413;
-  --primary-ink: #f7f4ee;
+  --butter: #f5da6b;
+  --butter-press: #e8c94c;
+  --butter-ink: #121110;
+  --field: #f5da6b;
+  --field-ink: #121110;
+  --field-ink-2: rgba(18, 17, 16, 0.62);
+  --paper: #ffffff;
+  --paper-2: #f4f3ef;
+  --ink: #121110;
+  --ink-2: #5e5b55;
+  --ink-3: #9a968d;
+  --rule: rgba(18, 17, 16, 0.1);
+  --rule-2: rgba(18, 17, 16, 0.18);
+  --deck: #121110;
+  --deck-2: #23221f;
+  --deck-ink: #f4f1e8;
+  --deck-ink-2: rgba(244, 241, 232, 0.55);
+  --signal: #e5432b;
+  --scrim: rgba(18, 17, 16, 0.42);
+  --sheet-shadow: 0 1px 0 rgba(18, 17, 16, 0.05), 0 3px 10px -4px rgba(18, 17, 16, 0.35);
 
-  --serif: 'Instrument Serif', 'Times New Roman', serif;
-  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-
+  --font: 'Archivo Variable', 'Archivo', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #0d0d0c;
-  --bg-2: #141413;
-  --surface: #171716;
-  --surface-2: #1d1d1b;
-  --ink: #f2efe9;
-  --ink-2: #b3ada3;
-  --ink-3: #6f6a62;
-  --line: rgba(242, 239, 233, 0.08);
-  --line-2: rgba(242, 239, 233, 0.14);
-  --accent: #c9ac78;
-  --accent-soft: rgba(201, 172, 120, 0.14);
-  --danger: #e0786b;
-  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -10px rgba(0, 0, 0, 0.7);
-  --shadow-float: 0 10px 40px -10px rgba(0, 0, 0, 0.8);
-  --scrim: rgba(0, 0, 0, 0.55);
-  --primary-bg: #f2efe9;
-  --primary-ink: #121211;
+  --field: #1d1a10;
+  --field-ink: #f5da6b;
+  --field-ink-2: rgba(245, 218, 107, 0.6);
+  --paper: #0f0f0e;
+  --paper-2: #1a1a18;
+  --ink: #f2efe6;
+  --ink-2: #b2aea4;
+  --ink-3: #6f6b63;
+  --rule: rgba(242, 239, 230, 0.09);
+  --rule-2: rgba(242, 239, 230, 0.16);
+  --deck: #000000;
+  --deck-2: #1c1b18;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --sheet-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 6px 16px -6px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
 }
 
@@ -65,13 +68,15 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--sans);
+  font-family: var(--font);
   font-size: 16px;
+  font-weight: 420;
+  font-stretch: 100%;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01';
 }
 
 body {
@@ -110,19 +115,25 @@ img {
   user-select: none;
 }
 
-.serif {
-  font-family: var(--serif);
-  font-weight: 400;
+/* ---- type ------------------------------------------------------------------ */
+
+.display {
+  font-stretch: 68%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+.title {
+  font-stretch: 82%;
+  font-weight: 720;
   letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  font-weight: 500;
-}
+/* ---- surfaces ---------------------------------------------------------------- */
 
 .scroll {
   overflow-y: auto;
@@ -131,68 +142,106 @@ img {
   overscroll-behavior: contain;
 }
 
-.press {
-  transition: transform 0.35s var(--ease-out), opacity 0.2s;
-}
-.press:active {
-  transform: scale(0.96);
-  opacity: 0.85;
-  transition-duration: 0.08s;
+/* A sheet of paper: sharp corners, short crisp shadow. */
+.sheet {
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: var(--sheet-shadow);
 }
 
-.btn {
+/* The control deck: a black slab docked at the bottom of a screen. */
+.deck {
+  background: var(--deck);
+  color: var(--deck-ink);
+  border-radius: 28px;
+  margin: 0 8px calc(var(--sab) + 8px);
+  padding: 8px;
+}
+
+/* ---- keys ------------------------------------------------------------------------ */
+
+.key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 52px;
-  padding: 0 26px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  transition: transform 0.35s var(--ease-out), opacity 0.2s, background 0.2s;
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 650;
+  font-stretch: 90%;
+  transition: transform 0.3s var(--ease-out), background-color 0.2s, opacity 0.2s;
 }
-.btn:active {
-  transform: scale(0.97);
-  transition-duration: 0.08s;
+.key:active {
+  transform: scale(0.96);
+  transition-duration: 0.06s;
 }
-.btn:disabled {
-  opacity: 0.4;
+.key:disabled {
+  opacity: 0.35;
   pointer-events: none;
 }
-.btn-primary {
-  background: var(--primary-bg);
-  color: var(--primary-ink);
+.key-butter {
+  background: var(--butter);
+  color: var(--butter-ink);
 }
-.btn-ghost {
+.key-butter:active {
+  background: var(--butter-press);
+}
+.key-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.key-deck {
+  background: var(--deck-2);
+  color: var(--deck-ink);
+}
+.key-line {
   background: transparent;
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-}
-.btn-quiet {
-  background: var(--bg-2);
-  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule-2);
 }
 
-.icon-btn {
+.round {
   width: 44px;
   height: 44px;
   display: inline-grid;
   place-items: center;
-  border-radius: 999px;
-  color: var(--ink);
-  transition: transform 0.35s var(--ease-out), background 0.2s;
+  border-radius: 50%;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  transition: transform 0.3s var(--ease-out), background-color 0.2s;
 }
-.icon-btn:active {
+.round.quiet {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 24%, transparent);
+}
+.round:active {
   transform: scale(0.9);
-  background: var(--line);
-  transition-duration: 0.08s;
+  transition-duration: 0.06s;
 }
 
-.hairline {
-  height: 1px;
-  background: var(--line);
+.press {
+  transition: transform 0.35s var(--ease-out), opacity 0.2s;
+}
+.press:active {
+  transform: scale(0.97);
+  transition-duration: 0.06s;
+}
+
+.field {
+  height: 54px;
+  border-radius: 16px;
+  border: 0;
+  outline: 0;
+  padding: 0 16px;
+  font-size: 17px;
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: box-shadow 0.2s;
+}
+.field:focus {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
 @keyframes shimmer {
@@ -200,9 +249,9 @@ img {
   100% { background-position: 200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-2) 0%, var(--surface) 50%, var(--bg-2) 100%);
+  background: linear-gradient(90deg, #ecebe6 0%, #f7f6f2 50%, #ecebe6 100%);
   background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
+  animation: shimmer 1.4s linear infinite;
 }
 
 @keyframes spin {
@@ -212,16 +261,32 @@ img {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1.5px solid currentColor;
+  border: 2px solid currentColor;
   border-right-color: transparent;
-  animation: spin 0.8s linear infinite;
-  opacity: 0.7;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ---- shared-element morph between the index and an open document ------------------- */
+::view-transition-group(doc-sheet) {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.1, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+::view-transition-old(doc-sheet),
+::view-transition-new(doc-sheet) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

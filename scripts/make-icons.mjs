@@ -6,29 +6,27 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const font = readFileSync(join(root, 'node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2')).toString('base64')
-const fontFace = `@font-face{font-family:IS;src:url(data:font/woff2;base64,${font}) format('woff2');font-style:italic}`
+const font = readFileSync(join(root, 'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')).toString('base64')
+const fontFace = `@font-face{font-family:AR;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900;font-stretch:62% 125%}`
 
-const mark = (size, color, stroke) => {
-  const s = size, c = s * 0.13, w = s * 0.5, h = s * 0.62, x = (s - w) / 2, y = (s - h) / 2
-  const p = [
-    `M${x} ${y + c}V${y}H${x + c}`, `M${x + w - c} ${y}H${x + w}V${y + c}`,
-    `M${x + w} ${y + h - c}V${y + h}H${x + w - c}`, `M${x + c} ${y + h}H${x}V${y + h - c}`,
-  ]
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><g fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round">${p.map((d) => `<path d="${d}"/>`).join('')}</g></svg>`
+const BUTTER = '#f5da6b', INK = '#121110'
+
+// a white sheet, tilted, carrying a heavy condensed B
+const iconHtml = (size, pad = 0) => {
+  const s = size - pad * 2
+  return `<html><head><style>${fontFace}
+body{margin:0;width:${size}px;height:${size}px;background:${BUTTER};position:relative;overflow:hidden}
+.sh{position:absolute;left:${pad + s * 0.24}px;top:${pad + s * 0.16}px;width:${s * 0.52}px;height:${s * 0.68}px;background:#fff;border-radius:${s * 0.012}px;
+  transform:rotate(-7deg);box-shadow:0 ${s * 0.02}px ${s * 0.05}px rgba(80,60,0,.28);display:grid;place-items:center}
+.b{font-family:AR;font-weight:800;font-stretch:62%;font-size:${s * 0.56}px;line-height:1;color:${INK};transform:translateY(-2%)}
+</style></head><body><div class="sh"><span class="b">B</span></div></body></html>`
 }
 
-const iconHtml = (size, pad = 0) => `<html><head><style>${fontFace}
-body{margin:0;width:${size}px;height:${size}px;background:#141312;display:grid;place-items:center;position:relative;overflow:hidden}
-.g{position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 15%,#2a2723 0%,#141312 60%)}
-.m{position:absolute;inset:${pad}px;display:grid;place-items:center}
-.b{position:absolute;font-family:IS;font-style:italic;color:#efe7d8;font-size:${(size - pad * 2) * 0.42}px;line-height:1;transform:translate(-2%,-3%)}
-</style></head><body><div class="g"></div><div class="m">${mark(size - pad * 2, '#c9ac78', (size - pad * 2) * 0.022)}<span class="b">B</span></div></body></html>`
-
 const splashHtml = (w, h, dark) => `<html><head><style>${fontFace}
-body{margin:0;width:${w}px;height:${h}px;background:${dark ? '#0d0d0c' : '#f5f2ec'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${w * 0.05}px}
-.t{font-family:IS;font-style:italic;font-size:${w * 0.1}px;color:${dark ? '#f2efe9' : '#151413'};letter-spacing:-0.01em}
-</style></head><body>${mark(w * 0.2, dark ? '#c9ac78' : '#a8864f', w * 0.0035)}<div class="t">Butter Scan</div></body></html>`
+body{margin:0;width:${w}px;height:${h}px;background:${dark ? '#1d1a10' : BUTTER};position:relative;overflow:hidden}
+.t{position:absolute;left:${w * 0.06}px;top:${h * 0.09}px;font-family:AR;font-weight:800;font-stretch:62%;font-size:${w * 0.29}px;line-height:.82;color:${dark ? BUTTER : INK}}
+.sh{position:absolute;right:${-w * 0.08}px;bottom:${h * 0.12}px;width:${w * 0.62}px;aspect-ratio:1/1.414;background:${dark ? '#f4f1e8' : '#fff'};border-radius:${w * 0.008}px;transform:rotate(8deg);box-shadow:0 30px 80px rgba(60,40,0,.25)}
+</style></head><body><div class="t">Butter<br>Scan</div><div class="sh"></div></body></html>`
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
@@ -44,6 +42,6 @@ await shot(iconHtml(180), 180, 180, 'icons/apple-touch-icon.png')
 await shot(iconHtml(512, 70), 512, 512, 'icons/icon-maskable-512.png')
 await shot(splashHtml(1206, 2622, false), 1206, 2622, 'splash/splash-1206x2622-light.png')
 await shot(splashHtml(1206, 2622, true), 1206, 2622, 'splash/splash-1206x2622-dark.png')
-writeFileSync(join(root, 'public/icons/icon.svg'), mark(64, '#a8864f', 2.4).replace('<g', '<rect width="64" height="64" rx="14" fill="#141312"/><g'))
+writeFileSync(join(root, 'public/icons/icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${BUTTER}"/><g transform="rotate(-7 32 32)"><rect x="17" y="12" width="30" height="40" rx="1" fill="#fff"/><path d="M26 21h8.5c4 0 6 2 6 5 0 2-1.2 3.4-3 4 2.3.5 3.7 2.2 3.7 4.6 0 3.4-2.4 5.4-6.6 5.4H26zm5 4v5h3c1.5 0 2.4-.9 2.4-2.5S35.5 25 34 25zm0 9v6h3.4c1.7 0 2.7-1 2.7-3s-1-3-2.7-3z" fill="${INK}"/></g></svg>`)
 await browser.close()
 console.log('icons ok')

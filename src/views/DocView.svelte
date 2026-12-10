@@ -9,7 +9,7 @@
   import ExportSheet from './ExportSheet.svelte'
   import PagesSheet from './PagesSheet.svelte'
   import {
-    app, getDoc, pop, push, toast, updatePage, renameDoc, moveDoc, deleteDoc, setLayout, ocrPage, queueOcr,
+    app, nav, getDoc, pop, push, toast, updatePage, renameDoc, moveDoc, deleteDoc, setLayout, ocrPage, queueOcr, morphPainted,
   } from '../lib/state.svelte'
   import { pages as pagesDb, blobUrl } from '../lib/db'
   import { vision } from '../lib/vision/vision'
@@ -60,8 +60,8 @@
   onMount(() => {
     const ro = new ResizeObserver(() => {
       if (!pager) return
-      availW = pager.clientWidth - 52
-      availH = pager.clientHeight - 24
+      availW = pager.clientWidth - 48
+      availH = pager.clientHeight - 28
     })
     if (pager) ro.observe(pager)
     ;(async () => {
@@ -210,24 +210,31 @@
   $effect(() => {
     for (const s of app.signatures) if (!sigUrls[s.id]) blobUrl(s.key).then((u) => u && (sigUrls[s.id] = u))
   })
+
+  const isTop = $derived(nav.stack[nav.stack.length - 1] === screen || (nav.stack[nav.stack.length - 1] as { id?: string }).id === screen.id)
 </script>
 
 <div class="doc">
   <header>
-    <button class="icon-btn" onclick={pop} aria-label="Retour"><Icon name="back" /></button>
-    <button class="title" onclick={() => { newName = doc?.name ?? ''; renameOpen = true }}>
-      <span class="name">{doc?.name ?? ''}</span>
-      <span class="eyebrow">{pages.length > 1 ? `Page ${index + 1} sur ${pages.length}` : doc?.kind === 'idcard' ? 'Identité' : 'Document'}</span>
+    <button class="round quiet" onclick={pop} aria-label="Retour"><Icon name="back" size={22} /></button>
+    <button class="title-btn" onclick={() => { newName = doc?.name ?? ''; renameOpen = true }}>
+      <span class="title name">{doc?.name ?? ''}</span>
     </button>
-    <button class="icon-btn" onclick={() => (moreOpen = true)} aria-label="Plus"><Icon name="more" size={26} stroke={2.2} /></button>
+    <button class="round quiet" onclick={() => (moreOpen = true)} aria-label="Plus"><Icon name="more" size={24} stroke={2.6} /></button>
   </header>
 
   <div class="pager" bind:this={pager} onscroll={onScroll}>
     {#each pages as p, i (p.id)}
       {@const box = fitBox(p)}
       <div class="slide">
-        <div class="pagebox" style:width="{box.w}px" style:height="{box.h}px" class:dim={working && i === index}>
-          <BlobImg key={p.processedKey} fit="contain" />
+        <div
+          class="pagebox sheet"
+          style:width="{box.w}px"
+          style:height="{box.h}px"
+          style:view-transition-name={nav.morph === screen.id && isTop && i === index ? 'doc-sheet' : undefined}
+          class:dim={working && i === index}
+        >
+          <BlobImg key={p.processedKey} fit="contain" onload={() => { if (i === index) morphPainted() }} />
           {#each p.overlays as o (o.id)}
             {#if o.kind === 'redact'}
               <span class="redact" style:left="{o.x * 100}%" style:top="{o.y * 100}%" style:width="{o.w * 100}%" style:height="{o.h * 100}%"></span>
@@ -235,39 +242,44 @@
               <img class="sig" src={sigUrls[o.signatureId]} alt="" style:left="{o.x * 100}%" style:top="{o.y * 100}%" style:width="{o.w * 100}%" style:height="{o.h * 100}%" />
             {/if}
           {/each}
-          {#if doc?.kind === 'idcard'}<span class="tag">{i % 2 === 0 ? 'Recto' : 'Verso'}</span>{/if}
+          {#if working && i === index}<span class="scanbar"></span>{/if}
         </div>
       </div>
     {/each}
-    {#if working}<div class="work" transition:fade={{ duration: 150 }}><div class="spinner"></div></div>{/if}
   </div>
 
-  {#if pages.length > 1}
-    <div class="dots">
-      {#each pages as p, i (p.id)}<button class:on={i === index} onclick={() => goTo(i)} aria-label="Page {i + 1}"></button>{/each}
+  <div class="strip">
+    <span class="folio display num">{pages.length ? index + 1 : 0}<small>/{pages.length}</small></span>
+    {#if doc?.kind === 'idcard' || doc?.layout === 'idcard'}
+      <span class="side-label">{index % 2 === 0 ? 'Recto' : 'Verso'}</span>
+    {/if}
+    <div class="minimap">
+      {#each pages as p, i (p.id)}
+        <button class="tile" class:on={i === index} onclick={() => goTo(i)} aria-label="Page {i + 1}"></button>
+      {/each}
     </div>
-  {/if}
+  </div>
 
-  <footer>
+  <div class="deck">
     {#if panel === 'tools'}
-      <div class="tools" in:fly={{ y: 20, duration: 320 }}>
+      <div class="tools" in:fade={{ duration: 200 }}>
         {#each tools as t (t.id)}
           <button class="tool" onclick={() => tool(t.id)} disabled={!current}>
-            <Icon name={t.icon} size={23} />
+            <Icon name={t.icon} size={22} />
             <span>{t.label}</span>
           </button>
         {/each}
       </div>
-      <div class="cta">
-        <button class="btn btn-quiet pages-btn" onclick={() => { haptic(); pagesOpen = true }}>
-          <Icon name="pages" size={18} /> {pages.length}
+      <div class="row2">
+        <button class="key key-deck pages-key" onclick={() => { haptic(); pagesOpen = true }} aria-label="Pages">
+          <Icon name="pages" size={20} /><span class="num">{pages.length}</span>
         </button>
-        <button class="btn btn-primary send" onclick={() => { haptic(); exportOpen = true }} disabled={!pages.length}>
-          <Icon name="share" size={20} /> Envoyer le PDF
+        <button class="key key-butter send" onclick={() => { haptic('medium'); exportOpen = true }} disabled={!pages.length}>
+          Envoyer le PDF <Icon name="arrow" size={20} stroke={2} />
         </button>
       </div>
     {:else}
-      <div class="filters" in:fly={{ y: 20, duration: 320 }}>
+      <div class="filters" in:fade={{ duration: 200 }}>
         {#each FILTERS as f (f.id)}
           {@const pv = previews.find((x) => x.filter === f.id)}
           <button class="fchip" class:on={current?.filter === f.id} onclick={() => { haptic(); edit({ filter: f.id }) }}>
@@ -276,14 +288,14 @@
           </button>
         {/each}
       </div>
-      <div class="cta">
+      <div class="row2">
         {#if pages.length > 1}
-          <button class="btn btn-ghost" onclick={applyAll}>Appliquer partout</button>
+          <button class="key key-deck" onclick={applyAll}>Toutes les pages</button>
         {/if}
-        <button class="btn btn-primary" style="flex:1" onclick={() => { panel = 'tools'; haptic() }}>Terminé</button>
+        <button class="key key-butter send" onclick={() => { panel = 'tools'; haptic() }}>Terminé</button>
       </div>
     {/if}
-  </footer>
+  </div>
 </div>
 
 {#if doc}
@@ -293,44 +305,47 @@
 
 <Sheet bind:open={moreOpen} title={doc?.name ?? ''}>
   <Row icon="edit" label="Renommer" onclick={() => { moreOpen = false; newName = doc?.name ?? ''; renameOpen = true }} />
-  <Row icon="folder" label="Déplacer" hint={app.folders.find((f) => f.id === doc?.folderId)?.name ?? 'Aucun dossier'} onclick={() => { moreOpen = false; moveOpen = true }} />
-  <Row icon="plus" label="Ajouter des pages" onclick={() => { moreOpen = false; push({ name: 'camera', mode: 'doc', appendTo: screen.id }) }} />
+  <Row icon="folder" label="Classer" hint={app.folders.find((f) => f.id === doc?.folderId)?.name ?? 'Aucun dossier'} onclick={() => { moreOpen = false; moveOpen = true }} />
+  <Row icon="sheetplus" label="Ajouter des pages" onclick={() => { moreOpen = false; push({ name: 'camera', mode: 'doc', appendTo: screen.id }) }} />
   {#if pages.length >= 2}
-    <Row icon="id" label="Recto/verso sur une page" hint="Format carte d’identité, à taille réelle">
+    <Row icon="id" label="Recto et verso sur une page" hint="Format carte d’identité, à taille réelle">
       <Toggle checked={doc?.layout === 'idcard'} onchange={(v) => doc && setLayout(doc, v ? 'idcard' : 'pages')} />
     </Row>
   {/if}
-  <Row icon="text" label="Relire le texte de tout le document" onclick={() => { moreOpen = false; if (doc) { queueOcr(doc.id, true); toast('Lecture du texte en cours…') } }} />
+  <Row icon="text" label="Relire tout le texte" hint="Pour la recherche et le PDF" onclick={() => { moreOpen = false; if (doc) { queueOcr(doc.id, true); toast('Lecture du texte en cours') } }} />
   <Row icon="trash" label="Supprimer le document" danger onclick={removeDoc} />
 </Sheet>
 
-<Sheet bind:open={renameOpen} title="Renommer">
+<Sheet bind:open={renameOpen} title="Nom du document">
   <form class="form" onsubmit={async (e) => { e.preventDefault(); if (doc) await renameDoc(doc, newName); renameOpen = false }}>
     <input class="field" bind:value={newName} />
     <div class="chips">
-      {#each ['Facture', 'Contrat', 'Reçu', 'Attestation', 'Bulletin de salaire', 'Ordonnance', 'Avis d’imposition', 'Justificatif de domicile'] as s (s)}
-        <button type="button" onclick={() => (newName = s)}>{s}</button>
+      {#each ['Facture', 'Contrat', 'Reçu', 'Attestation', 'Bulletin de salaire', 'Ordonnance', 'Avis d’imposition', 'Justificatif de domicile', 'Bail', 'Carte d’identité'] as c (c)}
+        <button type="button" class:on={newName === c} onclick={() => { newName = c; haptic() }}>{c}</button>
       {/each}
     </div>
-    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <button class="key key-ink" type="submit">Enregistrer</button>
   </form>
 </Sheet>
 
-<Sheet bind:open={moveOpen} title="Déplacer vers">
+<Sheet bind:open={moveOpen} title="Classer dans">
   <Row icon="grid" label="Aucun dossier" onclick={async () => { if (doc) await moveDoc(doc, null); moveOpen = false }} />
   {#each app.folders as f (f.id)}
-    <Row icon="folder" label={f.name} onclick={async () => { if (doc) await moveDoc(doc, f.id); moveOpen = false; toast(`Déplacé dans ${f.name}`) }} />
+    <Row icon="folder" label={f.name} onclick={async () => { if (doc) await moveDoc(doc, f.id); moveOpen = false; toast(`Classé dans ${f.name}`) }} />
   {/each}
 </Sheet>
 
 <Sheet bind:open={textOpen} title="Texte de la page" tall>
   {#if textBusy}
-    <div class="ocr-wait"><div class="spinner"></div><p>Lecture du texte…<br /><small>Tout se passe sur votre téléphone.</small></p></div>
+    <div class="ocr-wait">
+      <div class="feed"><span></span></div>
+      <p>Lecture du texte<br /><small>Tout se passe sur votre téléphone.</small></p>
+    </div>
   {:else if current?.ocr?.text}
     <pre class="ocr-text">{current.ocr.text}</pre>
-    <button class="btn btn-primary full" onclick={copyText}><Icon name="copy" size={18} /> Copier le texte</button>
+    <button class="key key-ink full" onclick={copyText}><Icon name="copy" size={18} /> Copier le texte</button>
   {:else}
-    <p class="muted">Aucun texte détecté sur cette page.</p>
+    <p class="muted">Aucun texte lisible sur cette page.</p>
   {/if}
 </Sheet>
 
@@ -340,33 +355,27 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: var(--field);
+    color: var(--field-ink);
   }
   header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
-    gap: 4px;
-    padding: calc(var(--sat) + 4px) 8px 4px;
+    gap: 10px;
+    padding: calc(var(--sat) + 8px) 14px 2px;
     flex-shrink: 0;
   }
-  .title {
-    flex: 1;
+  .title-btn {
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
+    text-align: center;
   }
-  .title .name {
-    font-family: var(--serif);
-    font-size: 22px;
-    max-width: 100%;
+  .name {
+    display: block;
+    font-size: 21px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .title .eyebrow {
-    font-size: 10px;
   }
   .pager {
     position: relative;
@@ -388,19 +397,28 @@
     scroll-snap-stop: always;
     display: grid;
     place-items: center;
-    padding: 14px 26px 10px;
     min-width: 0;
   }
   .pagebox {
     position: relative;
-    background: var(--surface-2);
-    box-shadow: var(--shadow-paper);
-    border-radius: 3px;
     overflow: hidden;
     transition: opacity 0.3s;
   }
   .pagebox.dim {
-    opacity: 0.55;
+    opacity: 0.7;
+  }
+  .scanbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #121110;
+    box-shadow: 0 0 24px 6px rgba(245, 218, 107, 0.9);
+    animation: sweep 0.9s var(--ease) infinite alternate;
+  }
+  @keyframes sweep {
+    from { top: 2%; }
+    to { top: 97%; }
   }
   .redact {
     position: absolute;
@@ -410,87 +428,100 @@
     position: absolute;
     object-fit: contain;
   }
-  .tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    background: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    padding: 4px 8px;
-    border-radius: 999px;
-  }
-  .work {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-  }
-  .dots {
+  .strip {
     display: flex;
-    justify-content: center;
-    gap: 7px;
-    padding: 6px 0 2px;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 4px 22px 12px;
     flex-shrink: 0;
   }
-  .dots button {
-    width: 6px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--line-2);
-    transition: all 0.35s var(--ease);
+  .folio {
+    font-size: 40px;
+    line-height: 0.8;
   }
-  .dots button.on {
-    width: 18px;
-    background: var(--ink);
+  .folio small {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--field-ink-2);
+    margin-left: 2px;
   }
-  footer {
+  .side-label {
+    font-size: 14px;
+    font-weight: 600;
+    padding-bottom: 1px;
+  }
+  .minimap {
+    margin-left: auto;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 60%;
+    padding-bottom: 2px;
+  }
+  .tile {
+    width: 11px;
+    height: 15px;
+    border-radius: 1px;
+    box-shadow: inset 0 0 0 1.5px var(--field-ink-2);
+    transition: background-color 0.25s, box-shadow 0.25s;
+  }
+  .tile.on {
+    background: var(--field-ink);
+    box-shadow: none;
+  }
+  .deck {
     flex-shrink: 0;
-    padding: 6px 0 calc(var(--sab) + 12px);
   }
   .tools {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    padding: 4px 8px 12px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 4px 0 8px;
   }
   .tool {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 8px 0;
-    font-size: 11px;
-    color: var(--ink-2);
-    border-radius: 14px;
-    transition: transform 0.3s var(--ease-out), background 0.2s;
+    gap: 7px;
+    padding: 10px 0 8px;
+    font-size: 11.5px;
+    font-weight: 560;
+    color: var(--deck-ink-2);
+    border-radius: 16px;
+    transition: transform 0.3s var(--ease-out), background-color 0.2s;
   }
   .tool :global(svg) {
-    color: var(--ink);
+    color: var(--deck-ink);
   }
   .tool:active {
     transform: scale(0.92);
-    background: var(--line);
+    background: var(--deck-2);
+    transition-duration: 0.06s;
   }
-  .cta {
+  .row2 {
     display: flex;
-    gap: 10px;
+    gap: 8px;
+  }
+  .pages-key {
+    height: 60px;
     padding: 0 20px;
+    gap: 10px;
+    font-size: 17px;
   }
   .send {
     flex: 1;
+    height: 60px;
+    font-size: 17px;
+    font-weight: 700;
   }
-  .pages-btn {
-    padding: 0 20px;
-    gap: 8px;
+  .row2 .key-deck:not(.pages-key) {
+    height: 60px;
   }
   .filters {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     overflow-x: auto;
-    padding: 4px 20px 14px;
+    padding: 6px 4px 12px;
     scrollbar-width: none;
   }
   .filters::-webkit-scrollbar {
@@ -500,19 +531,21 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
-    font-size: 12px;
-    color: var(--ink-2);
-    flex-shrink: 0;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 560;
+    color: var(--deck-ink-2);
+    flex: 1 0 58px;
   }
   .fimg {
-    width: 62px;
-    height: 80px;
-    border-radius: 8px;
+    width: 58px;
+    height: 78px;
+    border-radius: 2px;
     overflow: hidden;
-    background: var(--bg-2);
-    box-shadow: 0 0 0 1px var(--line);
-    transition: box-shadow 0.25s, transform 0.3s var(--ease);
+    background: #2a2925;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color 0.25s, transform 0.35s var(--ease);
   }
   .fimg img,
   .fimg .skeleton {
@@ -522,12 +555,11 @@
     display: block;
   }
   .fchip.on {
-    color: var(--ink);
-    font-weight: 500;
+    color: var(--butter);
   }
   .fchip.on .fimg {
-    box-shadow: 0 0 0 2px var(--accent);
-    transform: translateY(-2px);
+    outline-color: var(--butter);
+    transform: translateY(-3px);
   }
   .form {
     display: flex;
@@ -541,31 +573,55 @@
     gap: 8px;
   }
   .chips button {
-    padding: 8px 13px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    box-shadow: inset 0 0 0 1px var(--line-2);
-    color: var(--ink-2);
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 11px;
+    font-size: 14.5px;
+    font-weight: 520;
+    box-shadow: inset 0 0 0 1.5px var(--rule-2);
+    transition: background-color 0.2s, color 0.2s;
   }
-  .chips button:active {
-    background: var(--line);
+  .chips button.on {
+    background: var(--butter);
+    color: #121110;
+    box-shadow: none;
   }
   .ocr-wait {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     padding: 50px 0;
     text-align: center;
-    color: var(--ink-2);
+    font-size: 17px;
+    font-weight: 600;
   }
   .ocr-wait small {
+    font-weight: 420;
+    font-size: 14px;
     color: var(--ink-3);
+  }
+  .feed {
+    position: relative;
+    width: 70px;
+    height: 94px;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: var(--sheet-shadow);
+    overflow: hidden;
+  }
+  .feed span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #121110;
+    animation: sweep 1.1s var(--ease) infinite alternate;
   }
   .ocr-text {
     white-space: pre-wrap;
-    font-family: var(--sans);
-    font-size: 15px;
+    font-family: var(--font);
+    font-size: 16px;
     line-height: 1.6;
     margin: 0 0 20px;
     -webkit-user-select: text;
@@ -579,6 +635,5 @@
   .muted {
     color: var(--ink-3);
     padding: 30px 0;
-    text-align: center;
   }
 </style>
