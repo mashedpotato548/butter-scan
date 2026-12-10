@@ -180,7 +180,7 @@
     min-width: 0;
   }
   .size {
-    font-size: 76px;
+    font-size: 72px;
     line-height: 0.8;
     transition: opacity 0.3s;
   }
@@ -188,13 +188,16 @@
     opacity: 0.25;
   }
   .size small {
-    font-size: 26px;
-    margin-left: 4px;
-    font-weight: 700;
+    font-family: var(--font);
+    font-size: 16px;
+    letter-spacing: 0;
+    margin-left: 6px;
+    font-weight: 450;
+    color: var(--ink-2);
   }
   .what {
-    font-size: 15px;
-    font-weight: 560;
+    font-size: 14.5px;
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -222,8 +225,9 @@
     margin-bottom: 16px;
   }
   .label {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
   }
   .line {
     display: flex;
@@ -239,8 +243,8 @@
     gap: 3px;
   }
   .line span {
-    font-size: 16.5px;
-    font-weight: 540;
+    font-size: 16px;
+    font-weight: 500;
   }
   .line small {
     font-size: 13.5px;
@@ -252,18 +256,18 @@
   }
   .actions {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-columns: 58px minmax(0, 1fr);
     gap: 8px;
     margin-top: 12px;
   }
   .dl {
-    height: 64px;
+    height: 58px;
     padding: 0;
   }
   .go {
-    height: 64px;
-    font-size: 18px;
-    font-weight: 700;
+    height: 58px;
+    font-size: 16px;
+    font-weight: 560;
   }
   .foot {
     font-size: 13px;

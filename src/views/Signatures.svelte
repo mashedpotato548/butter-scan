@@ -146,7 +146,7 @@
 
   {#if app.signatures.length}
     <div class="saved">
-      <h2 class="title">Enregistrées <sup class="num">{app.signatures.length}</sup></h2>
+      <h2 class="display">Enregistrées <sup class="num">{app.signatures.length}</sup></h2>
       <div class="list">
         {#each app.signatures as s (s.id)}
           <div class="item" transition:fade>
@@ -176,7 +176,7 @@
     padding: calc(var(--sat) + 4px) 10px 0;
   }
   .ttl {
-    font-size: 40px;
+    font-size: 32px;
     line-height: 1;
     margin: 0;
   }
@@ -190,7 +190,7 @@
     background: #fff;
     box-shadow: var(--sheet-shadow);
     overflow: hidden;
-    rotate: -0.6deg;
+
   }
   canvas {
     position: absolute;
@@ -203,10 +203,10 @@
     position: absolute;
     left: 24px;
     bottom: 64px;
-    font-size: 30px;
+    font-family: var(--display);
+    font-size: 26px;
     line-height: 1;
-    font-weight: 300;
-    color: #121110;
+    color: #111;
     pointer-events: none;
   }
   .baseline {
@@ -214,8 +214,8 @@
     left: 24px;
     right: 24px;
     bottom: 62px;
-    height: 1.5px;
-    background: #121110;
+    height: 1px;
+    background: #111;
     pointer-events: none;
   }
   .ph {
@@ -237,24 +237,24 @@
     gap: 14px;
   }
   .inkdot {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 2px var(--field), 0 0 0 3px transparent;
     transition: box-shadow 0.2s, transform 0.2s var(--ease-out);
   }
   .inkdot.on {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 2.5px var(--field), 0 0 0 4.5px var(--field-ink);
-    transform: rotate(-6deg);
+    transform: none;
   }
   .link {
     height: 36px;
     padding: 0 14px;
-    border-radius: 12px;
+    border-radius: 999px;
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 500;
     color: var(--field-ink);
-    box-shadow: inset 0 0 0 1.5px currentColor;
+    box-shadow: inset 0 0 0 1px var(--rule-2);
   }
   .link:disabled {
     opacity: 0.3;
@@ -267,15 +267,17 @@
   }
   h2 {
     font-size: 26px;
-    line-height: 1;
     margin: 0;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--field-ink);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--field-ink);
   }
   h2 sup {
-    font-size: 13px;
+    font-family: var(--font);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--field-ink-2);
     vertical-align: top;
-    margin-left: 2px;
+    margin-left: 4px;
   }
   .list {
     display: grid;
@@ -297,9 +299,9 @@
     right: 4px;
     width: 32px;
     height: 32px;
-    border-radius: 10px;
+    border-radius: 50%;
     display: grid;
     place-items: center;
-    color: #8f8a80;
+    color: #9d9d99;
   }
 </style>

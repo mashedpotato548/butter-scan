@@ -219,14 +219,14 @@
     padding: calc(var(--sat) + 8px) 14px 0;
   }
   .ttl {
-    font-size: 40px;
+    font-size: 32px;
     line-height: 1;
     text-align: center;
   }
   .count {
     text-align: center;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 500;
   }
   .area {
     position: relative;
@@ -250,11 +250,11 @@
     background: #000;
   }
   .ov.redact.sel {
-    outline: 2px solid var(--signal);
+    outline: 1px solid var(--signal);
     outline-offset: 2px;
   }
   .ov.signature.sel {
-    outline: 2px solid #121110;
+    outline: 1px solid #111;
     outline-offset: 5px;
   }
   .ov img {
@@ -268,25 +268,25 @@
     position: absolute;
     top: -16px;
     left: -16px;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: var(--signal);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #111;
     color: #fff;
     display: grid;
     place-items: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   }
   .rs {
     position: absolute;
     right: -15px;
     bottom: -15px;
-    width: 26px;
-    height: 26px;
-    border-radius: 5px;
-    background: var(--butter);
-    border: 2.5px solid #121110;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #111;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     touch-action: none;
   }
   footer {
@@ -305,7 +305,7 @@
     flex: 0 0 auto;
     width: 116px;
     height: 60px;
-    border-radius: 16px;
+    border-radius: 14px;
     background: #fff;
     display: grid;
     place-items: center;

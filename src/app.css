@@ -1,35 +1,38 @@
-/* VOICE   everyday tool for paper, quiet and exact, made like an object
-   IDEA    a desk instrument: a butter-yellow tray where sheets lie, a black control deck with keys
-   PICTURE the paper itself, always drawn as a real white sheet lying on the yellow field
-   COLOUR  butter #F5DA6B fields, paper white, ink #121110, vermilion #E5432B for the one critical signal
-   TYPE    Archivo variable: condensed 800 for figures and titles, normal width for reading
-   LAYOUT  yellow field at the top (the tray / the desk), white index below, black deck docked at the bottom */
+/* VOICE   private instrument for paper: hushed, exact, made like a fine object
+   IDEA    a stationer's desk: stone-grey leather where white sheets lie, an ink-black instrument bar
+   PICTURE the paper itself, always drawn as a real white sheet resting on the desk
+   COLOUR  pure white, stone #ECEBE8 desk, ink #111111; no hue except a red kept for irreversible acts
+   TYPE    Bodoni Moda (optical sizes) for figures and titles, Hanken Grotesk for everything read
+   LAYOUT  quiet desk at the top holding the work, white index below, black bar docked at the bottom */
 
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
 
 :root {
-  --butter: #f5da6b;
-  --butter-press: #e8c94c;
-  --butter-ink: #121110;
-  --field: #f5da6b;
-  --field-ink: #121110;
-  --field-ink-2: rgba(18, 17, 16, 0.62);
+  /* "butter" is the primary action fill: ink on light grounds */
+  --butter: #111111;
+  --butter-press: #2b2b2a;
+  --butter-ink: #ffffff;
+  --field: #ecebe8;
+  --field-ink: #111111;
+  --field-ink-2: rgba(17, 17, 17, 0.5);
   --paper: #ffffff;
-  --paper-2: #f4f3ef;
-  --ink: #121110;
-  --ink-2: #5e5b55;
-  --ink-3: #9a968d;
-  --rule: rgba(18, 17, 16, 0.1);
-  --rule-2: rgba(18, 17, 16, 0.18);
-  --deck: #121110;
-  --deck-2: #23221f;
-  --deck-ink: #f4f1e8;
-  --deck-ink-2: rgba(244, 241, 232, 0.55);
-  --signal: #e5432b;
-  --scrim: rgba(18, 17, 16, 0.42);
-  --sheet-shadow: 0 1px 0 rgba(18, 17, 16, 0.05), 0 3px 10px -4px rgba(18, 17, 16, 0.35);
+  --paper-2: #f4f4f2;
+  --ink: #111111;
+  --ink-2: #5d5d5a;
+  --ink-3: #9d9d99;
+  --rule: rgba(17, 17, 17, 0.08);
+  --rule-2: rgba(17, 17, 17, 0.16);
+  --deck: #111111;
+  --deck-2: #252524;
+  --deck-ink: #f6f6f4;
+  --deck-ink-2: rgba(246, 246, 244, 0.5);
+  --signal: #c8361f;
+  --scrim: rgba(17, 17, 17, 0.36);
+  --sheet-shadow: 0 0 0 0.5px rgba(17, 17, 17, 0.06), 0 2px 6px -3px rgba(17, 17, 17, 0.28);
 
-  --font: 'Archivo Variable', 'Archivo', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Hanken Grotesk Variable', 'Hanken Grotesk', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Bodoni Moda Variable', 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --sat: env(safe-area-inset-top, 0px);
@@ -38,20 +41,23 @@
 }
 
 :root[data-theme='dark'] {
-  --field: #1d1a10;
-  --field-ink: #f5da6b;
-  --field-ink-2: rgba(245, 218, 107, 0.6);
-  --paper: #0f0f0e;
-  --paper-2: #1a1a18;
-  --ink: #f2efe6;
-  --ink-2: #b2aea4;
-  --ink-3: #6f6b63;
-  --rule: rgba(242, 239, 230, 0.09);
-  --rule-2: rgba(242, 239, 230, 0.16);
-  --deck: #000000;
-  --deck-2: #1c1b18;
+  --butter: #f2f2ef;
+  --butter-press: #d9d9d5;
+  --butter-ink: #0b0b0b;
+  --field: #161615;
+  --field-ink: #f2f2ef;
+  --field-ink-2: rgba(242, 242, 239, 0.5);
+  --paper: #0b0b0b;
+  --paper-2: #1a1a19;
+  --ink: #f2f2ef;
+  --ink-2: #a9a9a5;
+  --ink-3: #6b6b68;
+  --rule: rgba(242, 242, 239, 0.08);
+  --rule-2: rgba(242, 242, 239, 0.16);
+  --deck: #222221;
+  --deck-2: #333331;
   --scrim: rgba(0, 0, 0, 0.6);
-  --sheet-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 6px 16px -6px rgba(0, 0, 0, 0.8);
+  --sheet-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 4px 12px -6px rgba(0, 0, 0, 0.9);
   color-scheme: dark;
 }
 
@@ -72,11 +78,10 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: 16px;
-  font-weight: 420;
-  font-stretch: 100%;
+  font-weight: 430;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
-  font-feature-settings: 'ss01';
 }
 
 body {
@@ -118,16 +123,17 @@ img {
 /* ---- type ------------------------------------------------------------------ */
 
 .display {
-  font-stretch: 68%;
-  font-weight: 800;
+  font-family: var(--display);
+  font-weight: 400;
+  font-optical-sizing: auto;
   letter-spacing: -0.02em;
-  line-height: 0.9;
+  line-height: 0.95;
+  font-variant-numeric: lining-nums;
 }
 .title {
-  font-stretch: 82%;
-  font-weight: 720;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
+  font-weight: 560;
+  letter-spacing: -0.018em;
+  line-height: 1.1;
 }
 .num {
   font-variant-numeric: tabular-nums;
@@ -153,9 +159,9 @@ img {
 .deck {
   background: var(--deck);
   color: var(--deck-ink);
-  border-radius: 28px;
-  margin: 0 8px calc(var(--sab) + 8px);
-  padding: 8px;
+  border-radius: 34px;
+  margin: 0 10px calc(var(--sab) + 10px);
+  padding: 7px;
 }
 
 /* ---- keys ------------------------------------------------------------------------ */
@@ -164,13 +170,13 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 56px;
+  gap: 9px;
+  height: 54px;
   padding: 0 22px;
-  border-radius: 20px;
-  font-size: 16px;
-  font-weight: 650;
-  font-stretch: 90%;
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
   transition: transform 0.3s var(--ease-out), background-color 0.2s, opacity 0.2s;
 }
 .key:active {
@@ -188,6 +194,11 @@ img {
 .key-butter:active {
   background: var(--butter-press);
 }
+/* inside the black bar the primary key turns to paper */
+.deck .key-butter {
+  background: var(--deck-ink);
+  color: #111111;
+}
 .key-ink {
   background: var(--ink);
   color: var(--paper);
@@ -199,7 +210,7 @@ img {
 .key-line {
   background: transparent;
   color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--rule-2);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
 }
 
 .round {
@@ -209,11 +220,12 @@ img {
   place-items: center;
   border-radius: 50%;
   color: inherit;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  background: color-mix(in srgb, currentColor 7%, transparent);
   transition: transform 0.3s var(--ease-out), background-color 0.2s;
 }
 .round.quiet {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 24%, transparent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
 }
 .round:active {
   transform: scale(0.9);
@@ -229,8 +241,8 @@ img {
 }
 
 .field {
-  height: 54px;
-  border-radius: 16px;
+  height: 52px;
+  border-radius: 14px;
   border: 0;
   outline: 0;
   padding: 0 16px;
@@ -241,7 +253,7 @@ img {
   transition: box-shadow 0.2s;
 }
 .field:focus {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 @keyframes shimmer {
@@ -249,7 +261,7 @@ img {
   100% { background-position: 200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #ecebe6 0%, #f7f6f2 50%, #ecebe6 100%);
+  background: linear-gradient(90deg, #ededeb 0%, #f7f7f5 50%, #ededeb 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -261,7 +273,7 @@ img {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid currentColor;
+  border: 1.5px solid currentColor;
   border-right-color: transparent;
   animation: spin 0.7s linear infinite;
 }

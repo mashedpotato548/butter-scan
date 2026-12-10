@@ -20,27 +20,26 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    border-radius: 16px;
-    padding: 4px;
+    border-radius: 999px;
+    padding: 3px;
     background: var(--paper-2);
   }
   .thumb {
     position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px) / var(--n));
-    border-radius: 12px;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--n));
+    border-radius: 999px;
     background: var(--ink);
     transform: translateX(calc(100% * var(--i)));
     transition: transform 0.44s var(--ease);
   }
   button {
     position: relative;
-    height: 40px;
-    font-size: 15px;
-    font-weight: 560;
-    font-stretch: 88%;
+    height: 38px;
+    font-size: 14.5px;
+    font-weight: 520;
     color: var(--ink-2);
     transition: color 0.3s;
     white-space: nowrap;

@@ -45,11 +45,11 @@
 
   // The status bar takes the colour of the surface under it on each screen.
   const barColor = $derived.by(() => {
-    if (locked) return theme === 'dark' ? '#1d1a10' : '#f5da6b'
+    if (locked) return theme === 'dark' ? '#161615' : '#ecebe8'
     if (topName === 'camera' || topName === 'crop') return '#000000'
     if (topName === 'library' || topName === 'doc' || topName === 'annotate' || topName === 'signatures')
-      return theme === 'dark' ? '#1d1a10' : '#f5da6b'
-    return theme === 'dark' ? '#0f0f0e' : '#ffffff'
+      return theme === 'dark' ? '#161615' : '#ecebe8'
+    return theme === 'dark' ? '#0b0b0b' : '#ffffff'
   })
 
   $effect(() => {

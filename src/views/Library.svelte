@@ -203,14 +203,14 @@
 <div class="lib">
   <!-- compact bar that fades in once the tray has scrolled away -->
   <div class="mini" class:show={scrollY > 210}>
-    <span class="title">Butter Scan</span>
+    <span class="display">Butter Scan</span>
     <span class="num mini-count">{total}</span>
   </div>
 
   <main class="scroll" onscroll={(e) => (scrollY = (e.currentTarget as HTMLElement).scrollTop)}>
     <section class="tray">
       <div class="top">
-        <span class="mark display">Butter<br />Scan</span>
+        <span class="mark display">Butter Scan</span>
         <div class="tkeys">
           {#if selecting}
             <button class="pill" onclick={endSelect}>Annuler</button>
@@ -250,7 +250,7 @@
         </button>
       {:else if !latest && app.ready}
         <div class="ghost" in:fade>
-          <span>Posez une feuille.<br />Le bouton jaune fait le reste.</span>
+          <span>Aucun document pour l’instant.</span>
         </div>
       {/if}
     </section>
@@ -280,14 +280,14 @@
 
         {#if !list.length}
           <div class="none" in:fade>
-            <p class="title">Rien ne correspond.</p>
+            <p class="display">Rien ne correspond.</p>
             <p>La recherche lit aussi le texte de chaque page. Essayez un autre mot.</p>
           </div>
         {/if}
 
         {#each groups as g (g.label)}
           <div class="group">
-            <h3 class="title"><span>{g.label}</span><span class="num gcount">{g.docs.length}</span></h3>
+            <h3><span class="display">{g.label}</span><span class="num gcount">{g.docs.length}</span></h3>
             {#each g.docs as d (d.id)}
               <button
                 class="item"
@@ -340,14 +340,14 @@
     <div class="dock" in:fly={{ y: 60, duration: 460 }}>
       <div class="deck main">
         <button class="key key-deck side-key" onclick={() => (importOpen = true)} aria-label="Importer">
-          <Icon name="upload" size={22} />
+          <Icon name="upload" size={21} stroke={1.5} />
         </button>
         <button class="key key-butter scan" onclick={() => { haptic('medium'); push({ name: 'camera', mode: 'doc' }) }}>
-          <Icon name="viewfinder" size={24} stroke={2} />
+          <Icon name="viewfinder" size={22} stroke={1.6} />
           <span>Numériser</span>
         </button>
         <button class="key key-deck side-key" onclick={() => { haptic(); push({ name: 'camera', mode: 'id' }) }} aria-label="Pièce d'identité">
-          <Icon name="id" size={22} />
+          <Icon name="id" size={21} stroke={1.5} />
         </button>
       </div>
     </div>
@@ -393,7 +393,7 @@
 {#if busy}
   <div class="busy" transition:fade={{ duration: 200 }}>
     <div class="feed"><span></span></div>
-    <span class="title">{busy}</span>
+    <span class="display">{busy}</span>
   </div>
 {/if}
 
@@ -413,62 +413,61 @@
     position: relative;
     background: var(--field);
     color: var(--field-ink);
-    padding: calc(var(--sat) + 14px) 20px 0;
-    min-height: calc(var(--sat) + 360px);
-    border-radius: 0 0 36px 36px;
-    margin-bottom: 70px;
+    padding: calc(var(--sat) + 14px) 22px 0;
+    min-height: calc(var(--sat) + 350px);
+    margin-bottom: 76px;
   }
   .top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
   }
   .mark {
-    font-size: 30px;
-    line-height: 0.86;
+    font-size: 25px;
+    letter-spacing: -0.01em;
   }
   .tkeys {
     display: flex;
     gap: 8px;
   }
   .pill {
-    height: 44px;
+    height: 40px;
     padding: 0 18px;
-    border-radius: 22px;
-    font-weight: 600;
-    box-shadow: inset 0 0 0 1.5px currentColor;
+    border-radius: 999px;
+    font-weight: 520;
+    box-shadow: inset 0 0 0 1px var(--rule-2);
   }
   .figure {
     display: flex;
     align-items: flex-end;
     gap: 12px;
-    margin-top: 34px;
+    margin-top: 58px;
     max-width: 52%;
   }
   .big {
-    font-size: 128px;
-    line-height: 0.74;
-    letter-spacing: -0.04em;
+    font-size: 120px;
+    line-height: 0.72;
+    letter-spacing: -0.03em;
   }
   .cap {
-    font-size: 15px;
-    line-height: 1.3;
-    font-weight: 520;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 450;
     color: var(--field-ink-2);
-    padding-bottom: 2px;
+    padding-bottom: 0;
   }
   .all {
     text-decoration: underline;
     text-underline-offset: 3px;
     color: var(--field-ink);
-    font-weight: 600;
+    font-weight: 520;
     margin-top: 4px;
   }
   .lying {
     position: absolute;
-    right: 22px;
-    bottom: -52px;
-    width: 43%;
+    right: 24px;
+    bottom: -56px;
+    width: 41%;
     aspect-ratio: 1 / 1.414;
     overflow: hidden;
     transform-origin: 70% 100%;
@@ -477,7 +476,7 @@
   }
   .lying.id :global(img) {
     object-fit: contain !important;
-    background: #f1efe9;
+    background: #f3f3f1;
   }
   .lying :global(img) {
     object-position: top;
@@ -487,18 +486,17 @@
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 26px 10px 9px;
+    padding: 28px 11px 10px;
     background: linear-gradient(to top, rgba(255, 255, 255, 0.98) 55%, rgba(255, 255, 255, 0));
-    color: #121110;
+    color: #111;
     display: flex;
     flex-direction: column;
     gap: 1px;
   }
   .ln {
-    font-size: 12.5px;
-    font-weight: 650;
-    font-stretch: 85%;
-    line-height: 1.2;
+    font-size: 12px;
+    font-weight: 560;
+    line-height: 1.25;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -506,25 +504,25 @@
     -webkit-box-orient: vertical;
   }
   .lw {
-    font-size: 11.5px;
-    color: #6b675f;
+    font-size: 11px;
+    color: #8a8a86;
   }
   .ghost {
     position: absolute;
-    right: 22px;
-    bottom: -52px;
-    width: 43%;
+    right: 24px;
+    bottom: -56px;
+    width: 41%;
     aspect-ratio: 1 / 1.414;
-    border: 1.5px dashed color-mix(in srgb, var(--field-ink) 45%, transparent);
     border-radius: 2px;
     background: var(--paper);
+    box-shadow: var(--sheet-shadow);
     display: flex;
     align-items: flex-end;
     padding: 12px;
     font-size: 13px;
     line-height: 1.35;
-    color: var(--ink-2);
-    transform: rotate(-3deg);
+    color: var(--ink-3);
+    transform: rotate(-2deg);
   }
 
   /* ---- compact header ---- */
@@ -546,25 +544,25 @@
   .mini.show {
     transform: none;
   }
-  .mini .title {
-    font-size: 20px;
+  .mini .display {
+    font-size: 21px;
   }
   .mini-count {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 14px;
+    color: var(--field-ink-2);
   }
 
   /* ---- index ---- */
   .index {
-    padding: 0 20px;
+    padding: 0 22px;
   }
   .search {
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 54px;
-    padding: 0 16px;
-    border-radius: 18px;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 999px;
     background: var(--paper-2);
     color: var(--ink-3);
   }
@@ -573,7 +571,7 @@
     border: 0;
     outline: 0;
     background: none;
-    font-size: 17px;
+    font-size: 16px;
     color: var(--ink);
     min-width: 0;
     -webkit-appearance: none;
@@ -588,7 +586,7 @@
   .clear {
     width: 24px;
     height: 24px;
-    border-radius: 7px;
+    border-radius: 50%;
     display: grid;
     place-items: center;
     background: var(--ink-3);
@@ -596,9 +594,9 @@
   }
   .folders {
     display: flex;
-    gap: 8px;
-    margin: 14px -20px 6px;
-    padding: 0 20px 4px;
+    gap: 6px;
+    margin: 14px -22px 6px;
+    padding: 0 22px 4px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -606,14 +604,14 @@
     display: none;
   }
   .folders button {
-    height: 38px;
-    padding: 0 14px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 560;
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
     white-space: nowrap;
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1.5px var(--rule-2);
+    color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--rule-2);
     transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
   }
   .folders button.active {
@@ -622,10 +620,10 @@
     box-shadow: none;
   }
   .folders sup {
-    font-size: 11px;
+    font-size: 10.5px;
     margin-left: 4px;
-    opacity: 0.6;
-    vertical-align: 6px;
+    opacity: 0.55;
+    vertical-align: 5px;
   }
   .folders .add {
     width: 38px;
@@ -638,24 +636,25 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-size: 30px;
-    margin: 30px 0 6px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--ink);
+    margin: 34px 0 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .group h3 .display {
+    font-size: 28px;
   }
   .gcount {
-    font-size: 15px;
-    font-weight: 600;
-    font-stretch: 100%;
+    font-size: 13px;
+    font-weight: 450;
     color: var(--ink-3);
   }
   .item {
     width: 100%;
     display: grid;
-    grid-template-columns: 50px minmax(0, 1fr) auto;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
     align-items: center;
     gap: 16px;
-    padding: 12px 0;
+    padding: 14px 0;
     text-align: left;
     border-bottom: 1px solid var(--rule);
     transition: background-color 0.25s, opacity 0.2s;
@@ -664,13 +663,13 @@
     opacity: 0.55;
   }
   .item.sel {
-    background: color-mix(in srgb, var(--butter) 28%, transparent);
-    box-shadow: -20px 0 0 color-mix(in srgb, var(--butter) 28%, transparent), 20px 0 0 color-mix(in srgb, var(--butter) 28%, transparent);
+    background: var(--paper-2);
+    box-shadow: -22px 0 0 var(--paper-2), 22px 0 0 var(--paper-2);
   }
   .thumb {
     position: relative;
-    width: 50px;
-    height: 66px;
+    width: 46px;
+    height: 61px;
     display: block;
   }
   .thumb :global(img),
@@ -680,7 +679,7 @@
   }
   .thumb.id :global(img) {
     object-fit: contain !important;
-    background: #f1efe9;
+    background: #f3f3f1;
   }
   .under {
     position: absolute;
@@ -696,13 +695,13 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: rgba(18, 17, 16, 0.25);
+    background: rgba(17, 17, 17, 0.18);
     color: transparent;
     transition: background-color 0.2s;
   }
   .check.on {
-    background: rgba(18, 17, 16, 0.72);
-    color: var(--butter);
+    background: rgba(17, 17, 17, 0.7);
+    color: #fff;
   }
   .meta {
     display: flex;
@@ -711,8 +710,8 @@
     min-width: 0;
   }
   .name {
-    font-size: 16.5px;
-    font-weight: 560;
+    font-size: 16px;
+    font-weight: 520;
     line-height: 1.25;
     overflow: hidden;
     display: -webkit-box;
@@ -721,7 +720,7 @@
     -webkit-box-orient: vertical;
   }
   .sub {
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--ink-3);
   }
   .reading {
@@ -732,10 +731,10 @@
   }
   .reading::before {
     content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 2px;
-    background: var(--butter);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
     animation: blink 1.2s ease-in-out infinite;
   }
   @keyframes blink {
@@ -748,8 +747,8 @@
     gap: 3px;
   }
   .when {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 500;
     white-space: nowrap;
   }
   .pages {
@@ -763,8 +762,8 @@
     font-size: 15px;
     line-height: 1.5;
   }
-  .none .title {
-    font-size: 26px;
+  .none .display {
+    font-size: 28px;
     color: var(--ink);
     margin: 0 0 6px;
   }
@@ -779,23 +778,23 @@
   }
   .main {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr) 64px;
-    gap: 8px;
+    grid-template-columns: 60px minmax(0, 1fr) 60px;
+    gap: 6px;
   }
   .side-key {
-    height: 64px;
+    height: 60px;
     padding: 0;
+    background: transparent;
   }
   .scan {
-    height: 64px;
-    font-size: 18px;
-    font-weight: 700;
-    font-stretch: 85%;
+    height: 60px;
+    font-size: 16px;
+    font-weight: 560;
   }
   .keys3 {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 64px;
-    gap: 8px;
+    gap: 6px;
   }
   .keys3 .key {
     height: 60px;
@@ -824,8 +823,8 @@
     background: color-mix(in srgb, var(--field) 94%, transparent);
     color: var(--field-ink);
   }
-  .busy .title {
-    font-size: 24px;
+  .busy .display {
+    font-size: 30px;
   }
   .feed {
     position: relative;
@@ -840,8 +839,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: 3px;
-    background: var(--ink);
+    height: 1.5px;
+    background: #111;
     animation: scan 1.3s var(--ease) infinite alternate;
   }
   @keyframes scan {

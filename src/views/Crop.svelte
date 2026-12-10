@@ -165,8 +165,8 @@
   </div>
 
   <footer class="deck">
-    <button class="key key-deck" onclick={() => { haptic(); quad = full() }}><Icon name="grid" size={20} /><span>Page entière</span></button>
-    <button class="key key-deck" onclick={auto}><Icon name="auto" size={20} /><span>Auto</span></button>
+    <button class="key key-deck" onclick={() => { haptic(); quad = full() }}><Icon name="grid" size={19} stroke={1.5} /><span>Page entière</span></button>
+    <button class="key key-deck" onclick={auto}><Icon name="auto" size={19} stroke={1.5} /><span>Auto</span></button>
     <button class="key key-butter ok" onclick={save} disabled={saving}>{#if saving}<span class="spinner"></span>{:else}Valider{/if}</button>
   </footer>
 </div>
@@ -192,9 +192,9 @@
     color: #fff;
   }
   .ttl {
-    font-size: 34px;
+    font-size: 30px;
     line-height: 1;
-    color: var(--butter);
+    color: #fff;
   }
   .hint {
     font-size: 12.5px;
@@ -217,8 +217,8 @@
   }
   .edge {
     fill: none;
-    stroke: var(--butter);
-    stroke-width: 2;
+    stroke: #fff;
+    stroke-width: 1.25;
   }
   .handle,
   .mid {
@@ -231,31 +231,31 @@
     touch-action: none;
   }
   .handle span {
-    width: 20px;
-    height: 20px;
-    border-radius: 3px;
-    background: var(--butter);
-    box-shadow: 0 0 0 2px #000, 0 4px 12px rgba(0, 0, 0, 0.5);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.45);
     transition: transform 0.2s var(--ease-out);
   }
   .handle.on span {
-    transform: scale(1.35) rotate(45deg);
+    transform: scale(1.4);
   }
   .mid span {
-    width: 18px;
-    height: 6px;
+    width: 16px;
+    height: 4px;
     border-radius: 2px;
-    background: var(--butter);
-    box-shadow: 0 0 0 2px #000;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4);
   }
   .loupe {
     position: absolute;
     top: 16px;
     width: 116px;
     height: 116px;
-    border-radius: 18px;
+    border-radius: 50%;
     overflow: hidden;
-    box-shadow: 0 0 0 3px var(--butter), 0 14px 34px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 0 1.5px #fff, 0 14px 34px rgba(0, 0, 0, 0.6);
     pointer-events: none;
   }
   .lens {
@@ -268,19 +268,19 @@
   .cross::after {
     content: '';
     position: absolute;
-    background: var(--butter);
+    background: #fff;
   }
   .cross::before {
     left: 50%;
     top: 30%;
     bottom: 30%;
-    width: 1.5px;
+    width: 1px;
   }
   .cross::after {
     top: 50%;
     left: 30%;
     right: 30%;
-    height: 1.5px;
+    height: 1px;
   }
   .center {
     position: absolute;

@@ -371,7 +371,7 @@
     {#if flash}<div class="flash" out:fade={{ duration: 300 }}></div>{/if}
 
     {#if starting}
-      <div class="center" out:fade><div class="spinner" style="color:#f5da6b"></div></div>
+      <div class="center" out:fade><div class="spinner" style="color:#fff"></div></div>
     {:else if error}
       <div class="center err" in:fade>
         <p>{error}</p>
@@ -422,7 +422,7 @@
     <div class="slot">
       {#if shots.length && mode === 'doc'}
         <button class="done" onclick={finish} in:scale={{ start: 0.7, duration: 300 }} disabled={finishing}>
-          {#if finishing || processing}<span class="spinner"></span>{:else}<span class="display num">{shots.length}</span><Icon name="arrow" size={18} stroke={2.2} />{/if}
+          {#if finishing || processing}<span class="spinner"></span>{:else}<span class="display num">{shots.length}</span><Icon name="arrow" size={17} stroke={1.6} />{/if}
         </button>
       {/if}
     </div>
@@ -459,30 +459,29 @@
     pointer-events: none;
   }
   .quad {
-    fill: #f5da6b;
-    stroke: #f5da6b;
-    stroke-width: 2.5;
+    fill: #fff;
+    stroke: #fff;
+    stroke-width: 1.5;
     stroke-linejoin: round;
   }
   .corner {
-    fill: #f5da6b;
-    stroke: #121110;
-    stroke-width: 1.5;
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.35);
+    stroke-width: 1;
   }
   .guide {
     fill: none;
-    stroke: #f5da6b;
-    stroke-width: 2.5;
+    stroke: #fff;
+    stroke-width: 1.5;
   }
   .hint {
-    fill: rgba(245, 218, 107, 0.22);
+    fill: rgba(255, 255, 255, 0.22);
   }
   .flash {
     position: absolute;
     inset: 0;
-    background: #f5da6b;
-    opacity: 0.55;
-    mix-blend-mode: screen;
+    background: #fff;
+    opacity: 0.7;
   }
   .center {
     position: absolute;
@@ -505,19 +504,19 @@
     left: 50%;
     bottom: 22px;
     translate: -50% 0;
-    padding: 11px 18px;
-    border-radius: 14px;
-    background: rgba(18, 17, 16, 0.72);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(20, 20, 20, 0.6);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
     white-space: nowrap;
     transition: background-color 0.25s, color 0.25s;
   }
   .status.hot {
-    background: #f5da6b;
-    color: #121110;
+    background: #fff;
+    color: #111;
   }
   .top {
     position: absolute;
@@ -538,11 +537,11 @@
   .cbtn {
     width: 42px;
     height: 42px;
-    border-radius: 14px;
+    border-radius: 50%;
     display: grid;
     place-items: center;
     color: #fff;
-    background: rgba(18, 17, 16, 0.55);
+    background: rgba(20, 20, 20, 0.5);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     transition: transform 0.3s var(--ease-out), background-color 0.2s, color 0.2s;
@@ -551,38 +550,37 @@
     transform: scale(0.9);
   }
   .cbtn.on {
-    background: #f5da6b;
-    color: #121110;
+    background: #fff;
+    color: #111;
   }
   .cbtn.auto {
-    font-weight: 800;
-    font-stretch: 75%;
+    font-family: var(--display);
+    font-weight: 500;
     font-size: 19px;
   }
   .cbtn.big {
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
-    background: #23221f;
+    width: 54px;
+    height: 54px;
+    background: #1f1f1e;
   }
   .modes {
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    padding: 4px;
-    border-radius: 15px;
-    background: rgba(18, 17, 16, 0.55);
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(20, 20, 20, 0.5);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
   .knob {
     position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    border-radius: 11px;
-    background: #f5da6b;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: #fff;
     transform: translateX(calc(100% * var(--i)));
     transition: transform 0.42s var(--ease);
   }
@@ -590,14 +588,13 @@
     position: relative;
     height: 34px;
     padding: 0 14px;
-    font-size: 14px;
-    font-weight: 620;
-    font-stretch: 88%;
+    font-size: 13.5px;
+    font-weight: 500;
     color: rgba(255, 255, 255, 0.75);
     transition: color 0.3s;
   }
   .modes button.active {
-    color: #121110;
+    color: #111;
   }
   .bottom {
     display: grid;
@@ -622,7 +619,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 3px #3a3933;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
   }
   .progress {
     position: absolute;
@@ -631,21 +628,20 @@
   }
   .progress circle {
     fill: none;
-    stroke: #f5da6b;
-    stroke-width: 4;
+    stroke: #fff;
+    stroke-width: 2.5;
     stroke-dasharray: 276.5;
     transition: stroke-dashoffset 0.12s linear;
   }
   .core {
-    width: 72px;
-    height: 72px;
+    width: 74px;
+    height: 74px;
     border-radius: 50%;
-    background: #f5da6b;
+    background: #fff;
     transition: transform 0.25s var(--ease-out), border-radius 0.3s var(--ease);
   }
   .shutter:active .core {
-    transform: scale(0.86);
-    border-radius: 30%;
+    transform: scale(0.88);
   }
   .shutter:disabled {
     opacity: 0.35;
@@ -675,16 +671,16 @@
     height: 56px;
     min-width: 76px;
     padding: 0 16px;
-    border-radius: 18px;
-    background: #f4f1e8;
-    color: #121110;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
   }
   .done .display {
-    font-size: 30px;
+    font-size: 26px;
     line-height: 0.8;
   }
 </style>

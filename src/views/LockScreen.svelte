@@ -53,8 +53,8 @@
   h1 {
     position: relative;
     z-index: 1;
-    font-size: 108px;
-    line-height: 0.82;
+    font-size: 92px;
+    line-height: 0.88;
     margin: 0;
   }
   .sheet-a {
@@ -66,7 +66,7 @@
     background: #fff;
     border-radius: 3px;
     box-shadow: var(--sheet-shadow);
-    rotate: 8deg;
+    rotate: 5deg;
     padding: 30px 24px;
     display: flex;
     flex-direction: column;
@@ -74,20 +74,21 @@
   }
   .sheet-a span {
     height: 8px;
-    border-radius: 2px;
-    background: #121110;
+    border-radius: 1px;
+    background: #111;
   }
-  .sheet-a span:nth-child(1) { width: 60%; height: 14px; }
-  .sheet-a span:nth-child(2) { width: 85%; background: #e9e6de; }
-  .sheet-a span:nth-child(3) { width: 70%; background: #e9e6de; }
+  .sheet-a span:nth-child(1) { width: 55%; height: 10px; }
+  .sheet-a span:nth-child(2) { width: 85%; height: 4px; background: #e6e6e3; }
+  .sheet-a span:nth-child(3) { width: 70%; height: 4px; background: #e6e6e3; }
   .bottom {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
   p {
-    font-size: 15px;
-    font-weight: 650;
+    font-size: 14px;
+    font-weight: 450;
+    color: var(--field-ink-2);
     margin: 0 4px;
   }
   p.bad {
@@ -95,7 +96,7 @@
   }
   .go {
     width: 100%;
-    height: 64px;
-    font-size: 18px;
+    height: 58px;
+    font-size: 16px;
   }
 </style>

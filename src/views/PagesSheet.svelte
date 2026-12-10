@@ -175,9 +175,9 @@
   .link {
     height: 36px;
     padding: 0 14px;
-    border-radius: 12px;
+    border-radius: 999px;
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 500;
     background: var(--paper-2);
     color: var(--ink);
   }
@@ -207,28 +207,29 @@
     transition: transform 0.3s var(--ease), opacity 0.2s, box-shadow 0.2s;
   }
   .cell.sel .thumb {
-    box-shadow: 0 0 0 3px var(--butter), 0 0 0 4.5px var(--ink);
-    transform: scale(0.93) rotate(-1.5deg);
+    box-shadow: 0 0 0 1.5px var(--ink);
+    transform: scale(0.94);
   }
   .cell.ghost .thumb {
     opacity: 0.25;
   }
   .add .thumb {
-    background: var(--butter);
-    box-shadow: none;
-    color: var(--butter-ink);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--rule-2);
+    color: var(--ink-2);
   }
   .num {
     align-self: flex-start;
+    font-family: var(--display);
     font-size: 22px;
     line-height: 1;
-    font-weight: 800;
-    font-stretch: 68%;
+    font-weight: 400;
     color: var(--ink);
   }
   .add .num {
-    font-size: 15px;
-    font-stretch: 85%;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--ink-2);
     padding-top: 4px;
   }
   .check {
@@ -237,16 +238,17 @@
     right: 6px;
     width: 24px;
     height: 24px;
-    border-radius: 7px;
+    border-radius: 50%;
     display: grid;
     place-items: center;
-    border: 2px solid #121110;
+    border: 1px solid rgba(0, 0, 0, 0.3);
     background: rgba(255, 255, 255, 0.85);
     color: transparent;
   }
   .check.on {
-    background: var(--butter);
-    color: #121110;
+    background: #111;
+    color: #fff;
+    border-color: #111;
   }
   .acts {
     position: sticky;
@@ -261,7 +263,7 @@
   }
   .danger {
     color: var(--signal);
-    box-shadow: inset 0 0 0 1.5px var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal);
   }
   .drag {
     position: fixed;
@@ -273,7 +275,7 @@
     background: #fff;
     border-radius: 3px;
     overflow: hidden;
-    box-shadow: 0 0 0 3px var(--butter), 0 24px 44px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 24px 44px rgba(0, 0, 0, 0.3);
     pointer-events: none;
     scale: 1.08;
     rotate: -3deg;

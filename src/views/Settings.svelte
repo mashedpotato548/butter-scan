@@ -70,14 +70,14 @@
   <main class="scroll">
     <h1 class="display ttl">Réglages</h1>
     <section>
-      <h2 class="title">Apparence</h2>
+      <h2 class="display">Apparence</h2>
       <div class="pad">
         <Segmented bind:value={s.theme} onchange={save} options={[{ value: 'system', label: 'Auto' }, { value: 'light', label: 'Clair' }, { value: 'dark', label: 'Sombre' }]} />
       </div>
     </section>
 
     <section>
-      <h2 class="title">Numérisation</h2>
+      <h2 class="display">Numérisation</h2>
       <Row label="Capture automatique" hint="Déclenche dès que le document est stable">
         <Toggle bind:checked={s.autoCapture} onchange={save} />
       </Row>
@@ -87,7 +87,7 @@
     </section>
 
     <section>
-      <h2 class="title">PDF</h2>
+      <h2 class="display">PDF</h2>
       <div class="pad">
         <span class="sub">Qualité par défaut</span>
         <Segmented bind:value={s.quality} onchange={save} options={(['light', 'standard', 'max'] as const).map((q) => ({ value: q, label: QUALITIES[q].label }))} />
@@ -111,7 +111,7 @@
     </section>
 
     <section>
-      <h2 class="title">Confidentialité</h2>
+      <h2 class="display">Confidentialité</h2>
       <Row label="Verrouillage" hint={bio ? 'Face ID, empreinte ou code de l’appareil' : 'Non disponible sur cet appareil'}>
         <Toggle checked={s.lock} onchange={toggleLock} />
       </Row>
@@ -125,13 +125,13 @@
     </section>
 
     <section>
-      <h2 class="title">Stockage</h2>
+      <h2 class="display">Stockage</h2>
       <Row label="Espace utilisé" hint={usage ? `${bytes(usage.used)} sur ${bytes(usage.quota)} disponibles` : '—'} />
       <Row label="Stockage protégé" hint={persisted ? 'Le système ne supprimera pas vos documents' : 'Installez l’app sur l’écran d’accueil pour le protéger'} />
     </section>
 
     <div class="colophon">
-      <span class="display">Butter<br />Scan</span>
+      <span class="display">Butter Scan</span>
       <span class="ver num">v{version}</span>
     </div>
   </main>
@@ -179,9 +179,9 @@
     padding: calc(var(--sat) + 4px) 10px 0;
   }
   .ttl {
-    font-size: 64px;
-    line-height: 0.9;
-    margin: 4px 0 8px;
+    font-size: 56px;
+    line-height: 1;
+    margin: 10px 0 6px;
   }
   main {
     flex: 1;
@@ -191,11 +191,10 @@
     margin-top: 34px;
   }
   h2 {
-    font-size: 24px;
-    line-height: 1;
+    font-size: 26px;
     margin: 0;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
   }
   .pad {
     padding: 14px 0;
@@ -216,36 +215,31 @@
     margin: 12px 0 0;
   }
   .vow {
-    margin: 14px 0 0;
-    padding: 14px 16px;
-    border-radius: 18px;
-    background: var(--ink);
-    color: var(--paper);
+    margin: 16px 0 0;
     font-size: 14px;
-    line-height: 1.45;
-    font-weight: 560;
+    line-height: 1.5;
+    font-weight: 450;
+    color: var(--ink-2);
   }
   .tick {
     color: var(--ink);
     display: grid;
   }
   .colophon {
-    margin-top: 48px;
-    padding: 22px 22px 20px;
-    border-radius: 26px;
-    background: var(--butter);
-    color: var(--butter-ink);
+    margin-top: 56px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule-2);
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: baseline;
   }
   .colophon .display {
-    font-size: 52px;
-    line-height: 0.86;
+    font-size: 26px;
+    line-height: 1;
   }
   .ver {
-    font-size: 13px;
-    font-weight: 650;
+    font-size: 12.5px;
+    color: var(--ink-3);
   }
   .form {
     display: flex;

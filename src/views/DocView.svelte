@@ -218,7 +218,7 @@
   <header>
     <button class="round quiet" onclick={pop} aria-label="Retour"><Icon name="back" size={22} /></button>
     <button class="title-btn" onclick={() => { newName = doc?.name ?? ''; renameOpen = true }}>
-      <span class="title name">{doc?.name ?? ''}</span>
+      <span class="display name">{doc?.name ?? ''}</span>
     </button>
     <button class="round quiet" onclick={() => (moreOpen = true)} aria-label="Plus"><Icon name="more" size={24} stroke={2.6} /></button>
   </header>
@@ -272,10 +272,10 @@
       </div>
       <div class="row2">
         <button class="key key-deck pages-key" onclick={() => { haptic(); pagesOpen = true }} aria-label="Pages">
-          <Icon name="pages" size={20} /><span class="num">{pages.length}</span>
+          <Icon name="pages" size={20} stroke={1.5} /><span class="num">{pages.length}</span>
         </button>
         <button class="key key-butter send" onclick={() => { haptic('medium'); exportOpen = true }} disabled={!pages.length}>
-          Envoyer le PDF <Icon name="arrow" size={20} stroke={2} />
+          Envoyer le PDF <Icon name="arrow" size={19} stroke={1.6} />
         </button>
       </div>
     {:else}
@@ -411,9 +411,9 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: 3px;
-    background: #121110;
-    box-shadow: 0 0 24px 6px rgba(245, 218, 107, 0.9);
+    height: 1px;
+    background: #111;
+    box-shadow: 0 0 18px 5px rgba(255, 255, 255, 0.95);
     animation: sweep 0.9s var(--ease) infinite alternate;
   }
   @keyframes sweep {
@@ -436,18 +436,21 @@
     flex-shrink: 0;
   }
   .folio {
-    font-size: 40px;
+    font-size: 38px;
     line-height: 0.8;
   }
   .folio small {
-    font-size: 18px;
-    font-weight: 700;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 450;
+    letter-spacing: 0;
     color: var(--field-ink-2);
-    margin-left: 2px;
+    margin-left: 3px;
   }
   .side-label {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--field-ink-2);
     padding-bottom: 1px;
   }
   .minimap {
@@ -460,10 +463,10 @@
     padding-bottom: 2px;
   }
   .tile {
-    width: 11px;
-    height: 15px;
+    width: 9px;
+    height: 13px;
     border-radius: 1px;
-    box-shadow: inset 0 0 0 1.5px var(--field-ink-2);
+    box-shadow: inset 0 0 0 1px var(--field-ink-2);
     transition: background-color 0.25s, box-shadow 0.25s;
   }
   .tile.on {
@@ -484,10 +487,10 @@
     align-items: center;
     gap: 7px;
     padding: 10px 0 8px;
-    font-size: 11.5px;
-    font-weight: 560;
+    font-size: 11px;
+    font-weight: 480;
     color: var(--deck-ink-2);
-    border-radius: 16px;
+    border-radius: 18px;
     transition: transform 0.3s var(--ease-out), background-color 0.2s;
   }
   .tool :global(svg) {
@@ -500,19 +503,19 @@
   }
   .row2 {
     display: flex;
-    gap: 8px;
+    gap: 6px;
   }
   .pages-key {
     height: 60px;
     padding: 0 20px;
     gap: 10px;
-    font-size: 17px;
+    font-size: 15.5px;
   }
   .send {
     flex: 1;
     height: 60px;
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 560;
   }
   .row2 .key-deck:not(.pages-key) {
     height: 60px;
@@ -532,8 +535,8 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    font-size: 12.5px;
-    font-weight: 560;
+    font-size: 11.5px;
+    font-weight: 480;
     color: var(--deck-ink-2);
     flex: 1 0 58px;
   }
@@ -542,8 +545,8 @@
     height: 78px;
     border-radius: 2px;
     overflow: hidden;
-    background: #2a2925;
-    outline: 2px solid transparent;
+    background: #2a2a29;
+    outline: 1.5px solid transparent;
     outline-offset: 3px;
     transition: outline-color 0.25s, transform 0.35s var(--ease);
   }
@@ -555,10 +558,10 @@
     display: block;
   }
   .fchip.on {
-    color: var(--butter);
+    color: var(--deck-ink);
   }
   .fchip.on .fimg {
-    outline-color: var(--butter);
+    outline-color: var(--deck-ink);
     transform: translateY(-3px);
   }
   .form {
@@ -575,15 +578,15 @@
   .chips button {
     height: 36px;
     padding: 0 13px;
-    border-radius: 11px;
-    font-size: 14.5px;
-    font-weight: 520;
-    box-shadow: inset 0 0 0 1.5px var(--rule-2);
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 480;
+    box-shadow: inset 0 0 0 1px var(--rule-2);
     transition: background-color 0.2s, color 0.2s;
   }
   .chips button.on {
-    background: var(--butter);
-    color: #121110;
+    background: var(--ink);
+    color: var(--paper);
     box-shadow: none;
   }
   .ocr-wait {
@@ -615,7 +618,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: #121110;
+    background: #111;
     animation: sweep 1.1s var(--ease) infinite alternate;
   }
   .ocr-text {

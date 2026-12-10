@@ -91,7 +91,7 @@
     flex-direction: column;
     background: var(--paper);
     color: var(--ink);
-    border-radius: 32px;
+    border-radius: 30px;
     padding-bottom: 10px;
     will-change: transform;
     box-shadow: 0 -1px 0 var(--rule);
@@ -106,17 +106,19 @@
   }
   .bar {
     display: block;
-    width: 40px;
-    height: 5px;
+    width: 36px;
+    height: 4px;
     border-radius: 3px;
     background: var(--rule-2);
     margin: 0 auto 16px;
   }
   h2 {
     margin: 0 0 8px;
+    font-family: var(--display);
     font-size: 34px;
-    font-stretch: 70%;
-    font-weight: 800;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
   .content {
     padding: 4px 24px 8px;

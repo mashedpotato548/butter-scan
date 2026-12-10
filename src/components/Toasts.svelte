@@ -6,7 +6,7 @@
 <div class="wrap">
   {#each toasts.list as t (t.id)}
     <div class="toast" in:fly={{ y: -20, duration: 420 }} out:fly={{ y: -12, duration: 260 }}>
-      <span class="dot"></span>{t.text}
+      {t.text}
     </div>
   {/each}
 </div>
@@ -28,19 +28,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #121110;
-    color: #f4f1e8;
-    padding: 12px 18px 12px 14px;
-    border-radius: 16px;
-    font-size: 15px;
-    font-weight: 520;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 500;
     max-width: 88vw;
-  }
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: #f5da6b;
-    flex-shrink: 0;
   }
 </style>
