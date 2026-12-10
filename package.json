@@ -1,0 +1,34 @@
+{
+  "name": "butter-scan",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-vendor.mjs",
+    "dev": "vite --host",
+    "prebuild": "node scripts/copy-vendor.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node tests/vision.test.ts"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.11",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@techstark/opencv-js": "^4.12.0-release.1",
+    "@tesseract.js-data/fra": "^1.0.0",
+    "idb": "^8.0.4",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
+  }
+}
